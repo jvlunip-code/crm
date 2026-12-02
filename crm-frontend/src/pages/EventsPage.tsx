@@ -65,7 +65,7 @@ const columns: ColumnDef<Event>[] = [
     cell: ({ row }) => {
       const action = ACTIONS[row.original.action];
       return (
-        <StatusBadge tone={action?.tone ?? 'neutral'}>
+        <StatusBadge variant="dot" tone={action?.tone ?? 'neutral'}>
           {action?.label ?? row.original.action}
         </StatusBadge>
       );
@@ -192,7 +192,7 @@ export function EventsPage() {
 
           {isLoading ? (
             <TableCard aria-busy>
-              <div className="flex flex-col gap-3 p-6">
+              <div className="flex flex-col gap-3 p-4">
                 {Array.from({ length: 5 }).map((_, i) => (
                   <Skeleton key={i} className="h-6 w-full" />
                 ))}

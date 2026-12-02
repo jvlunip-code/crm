@@ -46,8 +46,10 @@ export function Layout() {
         <MobileTopBar />
         {/* min-w-0 lets wide content scroll inside its own container instead of
             stretching the whole main area past the viewport. From 768px the
-            inset is transparent canvas and the page's panels scroll inside. */}
-        <SidebarInset className="min-h-0 min-w-0 md:h-svh md:min-h-0 md:bg-transparent md:p-2 md:pl-0">
+            inset is transparent canvas and the page's panels scroll inside.
+            The 8px left padding keeps each panel's ring clear of the fixed
+            sidebar layer, which would otherwise cover its left edge. */}
+        <SidebarInset className="min-h-0 min-w-0 md:h-svh md:min-h-0 md:bg-transparent md:p-2">
           <Outlet />
         </SidebarInset>
       </div>

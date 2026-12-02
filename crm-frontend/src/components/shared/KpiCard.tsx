@@ -65,7 +65,7 @@ export function KpiCard({
   );
 
   const base = cn(
-    'group/kpi flex min-w-0 flex-col gap-1.5 rounded-xl border border-border bg-card p-5 text-card-foreground',
+    'group/kpi flex min-w-0 flex-col gap-1.5 rounded-xl border border-border bg-card p-4 text-card-foreground',
     className,
   );
 
@@ -76,7 +76,7 @@ export function KpiCard({
         aria-label={linkLabel}
         aria-busy={loading || undefined}
         data-slot="kpi-card"
-        className={cn(base, 'transition-colors hover:border-border-strong hover:bg-background')}
+        className={cn(base, 'transition-shadow hover:shadow-raised')}
       >
         {body}
       </Link>

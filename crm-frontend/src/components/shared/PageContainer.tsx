@@ -20,7 +20,7 @@ const SIDE_PANEL =
  *
  * The main panel (r16, hairline ring + soft lift, own thin scrollbar) holds
  * `header` (a `PageHeader` bar that sticks to its top) and `children` in a
- * padded, left-aligned 1200px column whose sections sit 24px apart. Panels
+ * padded, centred 1200px column whose sections sit 16px apart. Panels
  * sit on the canvas 8px apart.
  *
  * Optional side panels, each with a sticky title row and a hide button:
@@ -120,7 +120,7 @@ export function PageContainer({
         >
           {header}
           <div className="w-full shrink-0 px-4 pt-5 pb-8 md:px-6 md:pt-6 md:pb-10">
-            <div className={cn('flex w-full max-w-300 min-w-0 flex-col gap-6', className)}>
+            <div className={cn('mx-auto flex w-full max-w-300 min-w-0 flex-col gap-4', className)}>
               {children}
             </div>
           </div>

@@ -107,7 +107,9 @@ export function EndingSoonTable() {
                       </TableCell>
                       <TableCell>
                         {urgency ? (
-                          <StatusBadge tone={urgency.tone}>{urgency.label}</StatusBadge>
+                          <StatusBadge variant="dot" tone={urgency.tone}>
+                            {urgency.label}
+                          </StatusBadge>
                         ) : (
                           <span className="text-muted-foreground">—</span>
                         )}

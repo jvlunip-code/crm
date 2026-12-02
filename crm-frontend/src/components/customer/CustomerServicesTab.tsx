@@ -80,7 +80,7 @@ export function CustomerServicesTab({
 
   if (isLoading) {
     return (
-      <div className="flex flex-col gap-3 px-6 py-5" aria-busy>
+      <div className="flex flex-col gap-3 px-4 py-4" aria-busy>
         {Array.from({ length: 4 }).map((_, i) => (
           <Skeleton key={i} className="h-6 w-full" />
         ))}
@@ -174,7 +174,11 @@ export function CustomerServicesTab({
               <span className={cn(!service.dataFim && 'text-foreground-tertiary')}>
                 {formatServiceDate(service.dataFim)}
               </span>
-              {urgency?.urgent && <StatusBadge tone={urgency.tone}>{urgency.label}</StatusBadge>}
+              {urgency?.urgent && (
+                <StatusBadge variant="dot" tone={urgency.tone}>
+                  {urgency.label}
+                </StatusBadge>
+              )}
             </div>
           </TableCell>
           <TableCell className="w-12 text-right">

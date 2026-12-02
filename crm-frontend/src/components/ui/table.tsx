@@ -21,15 +21,15 @@ function useHorizontalOverflow<E extends HTMLElement>() {
 }
 
 /**
- * Data table (DESIGN.md › Space): 14px tabular cells at 12px padding, header
- * labels 12/500 muted with no fill over a hairline rule, row dividers in
- * `border-subtle`, row hover on the Ivory canvas. Wide tables scroll inside
- * the container, never the page.
+ * Data table (Intercom structure): 48px rows and header, cells 13/20 at 12px
+ * side padding, header labels 13/20 600 muted with no fill over a hairline
+ * rule, row dividers in `border-subtle`, and a rounded (8px) Ivory highlight
+ * on the hovered row. Wide tables scroll inside the container, never the page.
  *
  * Edge inset: inside a card whose padding is removed (`<Card className="py-0">`
  * or a flush table card), pass `inset` so the first and last cell of every
- * row get 24px instead of 12px and line up with the card's content edge.
- * It is applied as `[&_tr>*:first-child]:pl-6 [&_tr>*:last-child]:pr-6` on
+ * row get 16px instead of 12px and line up with the card's content edge.
+ * It is applied as `[&_tr>*:first-child]:pl-4 [&_tr>*:last-child]:pr-4` on
  * the `<table>`; reuse that className pattern for a custom inset.
  *
  * While the table is wider than its container, the scroller becomes a
@@ -54,8 +54,8 @@ function Table({
         data-slot="table"
         data-inset={inset || undefined}
         className={cn(
-          'w-full caption-bottom type-body tabular-nums',
-          inset && '[&_tr>*:first-child]:pl-6 [&_tr>*:last-child]:pr-6',
+          'w-full caption-bottom type-table tabular-nums',
+          inset && '[&_tr>*:first-child]:pl-4 [&_tr>*:last-child]:pr-4',
           className,
         )}
         {...props}
@@ -102,7 +102,8 @@ function TableRow({ className, ...props }: React.ComponentProps<'tr'>) {
     <tr
       data-slot="table-row"
       className={cn(
-        'border-b border-border-subtle transition-colors hover:bg-background has-aria-expanded:bg-background data-[state=selected]:bg-selection',
+        // Highlight on the cells, so the first/last can round the row's ends.
+        'border-b border-border-subtle transition-colors hover:[&>td]:bg-background has-aria-expanded:[&>td]:bg-background data-[state=selected]:[&>td]:bg-selection [&>td:first-child]:rounded-l-md [&>td:last-child]:rounded-r-md',
         className,
       )}
       {...props}
@@ -115,7 +116,7 @@ function TableHead({ className, ...props }: React.ComponentProps<'th'>) {
     <th
       data-slot="table-head"
       className={cn(
-        'p-3 text-left align-middle type-eyebrow whitespace-nowrap text-muted-foreground [&:has([role=checkbox])]:pr-0',
+        'h-12 px-3 py-0 text-left align-middle type-table-head whitespace-nowrap text-muted-foreground [&:has([role=checkbox])]:pr-0',
         className,
       )}
       {...props}
@@ -128,7 +129,7 @@ function TableCell({ className, ...props }: React.ComponentProps<'td'>) {
     <td
       data-slot="table-cell"
       className={cn(
-        'p-3 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0',
+        'h-12 px-3 py-2 align-middle whitespace-nowrap transition-colors [&:has([role=checkbox])]:pr-0',
         className,
       )}
       {...props}

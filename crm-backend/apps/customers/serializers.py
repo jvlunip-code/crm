@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import Customer, CustomerAddress, Tag
+from .models import Customer, CustomerAddress, CustomerContact, Tag
 
 
 class TagSerializer(serializers.ModelSerializer):
@@ -33,7 +33,7 @@ class CustomerSerializer(serializers.ModelSerializer):
     class Meta:
         model = Customer
         fields = [
-            'id', 'name', 'email', 'phone', 'secondary_phone', 'company', 'nif', 'iban', 'decisor', 'segment',
+            'id', 'name', 'email', 'phone', 'company', 'nif', 'iban', 'decisor', 'segment',
             'status', 'tags', 'tag_ids', 'created_at',
         ]
         read_only_fields = ['id', 'created_at']
@@ -44,7 +44,7 @@ class CustomerSuggestionSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Customer
-        fields = ['id', 'name', 'company', 'nif', 'email', 'phone', 'secondary_phone', 'status']
+        fields = ['id', 'name', 'company', 'nif', 'email', 'phone', 'status']
         read_only_fields = fields
 
 
@@ -53,3 +53,29 @@ class CustomerAddressSerializer(serializers.ModelSerializer):
         model = CustomerAddress
         fields = ['id', 'customer', 'street', 'postal_code', 'district', 'municipality', 'parish', 'country']
         read_only_fields = ['id', 'customer']
+
+
+class CustomerContactSerializer(serializers.ModelSerializer):
+    """A person who answers for the customer: a name plus a phone and/or email."""
+
+    class Meta:
+        model = CustomerContact
+        fields = ['id', 'customer', 'name', 'role', 'phone', 'email', 'created_at']
+        read_only_fields = ['id', 'customer', 'created_at']
+
+    def validate_name(self, value):
+        name = ' '.join(value.split())
+        if not name:
+            raise serializers.ValidationError('Indique o nome do contacto.')
+        return name
+
+    def validate(self, attrs):
+        phone = attrs.get('phone', getattr(self.instance, 'phone', '')).strip()
+        email = attrs.get('email', getattr(self.instance, 'email', '')).strip()
+        if not phone and not email:
+            raise serializers.ValidationError('Indique um telefone ou um email.')
+        if 'phone' in attrs:
+            attrs['phone'] = phone
+        if 'email' in attrs:
+            attrs['email'] = email
+        return attrs

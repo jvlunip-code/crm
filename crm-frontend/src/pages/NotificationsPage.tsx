@@ -134,7 +134,11 @@ export function NotificationsPage() {
         header: sortableHeader('Estado'),
         cell: ({ row }) => {
           const r = renderNotification(row.original);
-          return <StatusBadge tone={FLAG[r.flag].tone}>{FLAG[r.flag].label}</StatusBadge>;
+          return (
+            <StatusBadge variant="dot" tone={FLAG[r.flag].tone}>
+              {FLAG[r.flag].label}
+            </StatusBadge>
+          );
         },
       },
       {
@@ -349,7 +353,7 @@ export function NotificationsPage() {
             </TableCard>
           ) : isLoading ? (
             <TableCard aria-busy>
-              <div className="flex flex-col gap-3 p-6">
+              <div className="flex flex-col gap-3 p-4">
                 {Array.from({ length: 5 }).map((_, i) => (
                   <Skeleton key={i} className="h-6 w-full" />
                 ))}

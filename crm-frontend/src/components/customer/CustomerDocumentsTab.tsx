@@ -82,7 +82,7 @@ export function CustomerDocumentsTab({
 
   if (isLoading) {
     return (
-      <div className="flex flex-col gap-3 px-6 py-5" aria-busy>
+      <div className="flex flex-col gap-3 px-4 py-4" aria-busy>
         {Array.from({ length: 3 }).map((_, i) => (
           <Skeleton key={i} className="h-6 w-full" />
         ))}
@@ -92,7 +92,7 @@ export function CustomerDocumentsTab({
 
   return (
     <div className="flex flex-col">
-      <div className="flex flex-col gap-4 px-6 pt-5 pb-4">
+      <div className="flex flex-col gap-4 px-4 pt-4 pb-4">
         <FileDropZone
           ref={fileInputRef}
           onFilesSelected={uploadFiles}

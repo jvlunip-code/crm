@@ -151,7 +151,7 @@ export function CustomerDetailPage() {
         aria-labelledby="records-title"
         className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-border bg-card text-card-foreground"
       >
-        <div className="flex items-center gap-2 border-b border-border px-6 py-4">
+        <div className="flex items-center gap-2 border-b border-border px-4 py-3">
           <h2 id="records-title" className="type-heading-sm text-foreground">
             {RECORD_LABELS[tab]}
           </h2>

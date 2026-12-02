@@ -44,7 +44,11 @@ function EndDate({ dataFim }: { dataFim: string | null }) {
   const urgency = serviceEndUrgency(dataFim);
   return (
     <div className="flex items-center justify-end gap-2 whitespace-nowrap">
-      {urgency?.urgent && <StatusBadge tone={urgency.tone}>{urgency.label}</StatusBadge>}
+      {urgency?.urgent && (
+        <StatusBadge variant="dot" tone={urgency.tone}>
+          {urgency.label}
+        </StatusBadge>
+      )}
       <span className="text-foreground-secondary">{formatServiceDate(dataFim)}</span>
     </div>
   );
@@ -168,7 +172,7 @@ export function ServicesPage() {
                 }
               />
             ) : !services ? (
-              <div className="flex flex-col gap-3 p-6" aria-busy>
+              <div className="flex flex-col gap-3 p-4" aria-busy>
                 {Array.from({ length: 5 }).map((_, i) => (
                   <Skeleton key={i} className="h-6 w-full" />
                 ))}

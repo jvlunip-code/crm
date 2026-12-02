@@ -48,8 +48,8 @@ colors:
 typography:
   sans:
     fontFamily: "'Public Sans Variable', system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
-  serif:
-    fontFamily: "'Source Serif 4 Variable', Georgia, 'Times New Roman', Times, serif"
+  heading:
+    fontFamily: "'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', sans-serif"
   mono:
     fontFamily: "'Geist Mono Variable', 'SF Mono', Monaco, 'Courier New', monospace"
 rounded:
@@ -78,10 +78,13 @@ phmcare web-app; that coupling is dropped — edit primitives here.
 
 ## Principles
 
-1. **Warm and flat.** Ivory canvas, white panels, warm grays only (never cool
-   or neutral grays). Separation by hairline borders, never card shadows.
-2. **Serif for what you read first, sans for what you work with.** Page
-   titles, panel titles and big numbers are serif; everything else is sans.
+1. **Warm, floating panels.** Since 2026-12 the shell follows Intercom's
+   structure on our colours: a warm canvas (`bg-sidebar`), the nav directly
+   on it, and each page as floating panels (r16, 1px ring + soft lift, 8px of
+   canvas around). Inside panels, cards are flat (hairline, no shadow).
+2. **Inter for what you read first, Public Sans for what you work with.**
+   Page, panel and section titles and big numbers are Inter 600 (Intercom
+   scale); everything else is Public Sans.
 3. **One accent.** Clay marks the brand and charts. It is never body text on
    white (3.12:1) — use `text-link` (`#A9583E`) when clay must be text.
 4. **Status is a pill.** Tinted background, dark ink, a dot (or an icon for
@@ -101,7 +104,7 @@ from the template, for accessibility:
 | input border `rgba(31,30,29,.3)` (1.90:1) | `#87867F` (3.65:1) | WCAG 1.4.11 — a white field on Ivory has no other boundary |
 | sidebar group label `#73726C` (4.38:1) | `#5E5D59` | AA at 12px |
 | tag dots yellow/sky/gray raw | `#AE9229` / `#6898C8` / `#87867F` | ≥3:1 on white |
-| proprietary sans/serif | Public Sans / Source Serif 4 (OFL) | licensing; Georgia has no tabular figures, Segoe UI has no 500 |
+| proprietary sans | Public Sans / Inter (OFL) | licensing; Segoe UI has no 500 |
 | tabs without tabpanel semantics | Radix Tabs | keyboard + screen reader |
 | chart via SVG `viewBox` (text scales) | fixed-px chart text | legibility |
 | sidebar stacked above content on mobile | sheet + 56px top bar | a daily tool can't scroll past navigation |
@@ -165,20 +168,20 @@ by `id % 4`; `aria-hidden` when the name is next to it.
 
 ## Typography
 
-Public Sans Variable (UI), Source Serif 4 Variable (display, optical sizing
-on), Geist Mono Variable for codes only (NIF, IBAN, acesso/CPE, Nº serviço).
+Public Sans Variable (UI text), Inter Variable (titles and figures, optical
+sizing on, Intercom scale), Geist Mono Variable for codes only (NIF, IBAN, acesso/CPE, Nº serviço).
 Dates, euros and phone numbers are **tabular sans**, not mono. Letter-spacing
 is always 0. Nothing below 11px; no arbitrary `text-[…]` sizes in feature
 code.
 
 | Utility | Font | Size / line | Weight | Use |
 | --- | --- | --- | --- | --- |
-| `type-display` (`type-page-title`) | serif | 34 / 40 | 400 | page `<h1>` (28/34 below 640px) |
-| `type-metric` | serif | 34 / 38 | 400 tnum | dashboard KPI values |
-| `type-title` | serif | 28 / 34 | 400 tnum | profile `<h1>`, compact KPIs, login |
-| `type-figure` | serif | 24 / 30 | 400 tnum | headline figure in a panel header |
-| `type-heading` | serif | 22 / 28 | 500 | panel `<h2>`, wordmark |
-| `type-heading-sm` | serif | 20 / 26 | 500 | side cards, dialog/sheet titles |
+| `type-display` (`type-page-title`) | Inter | 20 / 32 | 600 | page title |
+| `type-metric` | Inter | 28 / 34 | 600 tnum | KPI values |
+| `type-title` | Inter | 20 / 24 | 600 tnum | panel title, compact KPIs, login |
+| `type-figure` | Inter | 20 / 28 | 600 tnum | headline figure in a panel header |
+| `type-heading` | Inter | 16 / 24 | 600 | section/card `<h2>`, page `<h1>` in the header bar, wordmark |
+| `type-heading-sm` | Inter | 16 / 24 | 600 | side cards, dialog/sheet titles |
 | `type-lead` | sans | 15 / 22 | 400 | page subline (muted) |
 | `type-section` | sans | 14 / 20 | 500 | small titles inside primitives |
 | `type-body` | sans | 14 / 20 | 400 | default |
@@ -187,7 +190,9 @@ code.
 | `type-dense` (`type-meta`) | sans | 13 / 18 | 400 | row second lines, dates, helper |
 | `type-label` | sans | 13 / 18 | 500 | form labels |
 | `type-caption` | sans | 12 / 16 | 400 | dt, count chips, ticks, tooltips |
-| `type-eyebrow` | sans | 12 / 16 | 500 | table headers, pills (no uppercase) |
+| `type-eyebrow` | sans | 12 / 16 | 500 | pills (no uppercase) |
+| `type-table-head` | sans | 13 / 20 | 600 | table column headers (muted) |
+| `type-table` | sans | 13 / 20 | 400 | table cells, status dots |
 | `type-mono` | mono | 13 / 20 | 400 tnum | codes and ids |
 | `type-kbd` | mono | 11 / 16 | 500 | keys |
 
@@ -197,21 +202,29 @@ code.
 
 ## Space, size, radius, elevation
 
-- **Page:** padding 32 40 48 (≥1024), 28 24 40 (768–1023), 20 16 32 (<768);
-  content column max 1200px, left-aligned; sections 24 apart, grid gap 16.
-- **Cards:** padding 24 (KPI 20); table cards `24 0 8` with a 24px inset on
-  the first/last cell; cells padding 12.
+- **Panels:** from 768px the page is a fixed-height canvas with 8px around
+  the panels and 8px between them; each panel scrolls on its own with a thin
+  scrollbar. Main panel content: header bar 16/24, then padding 24 (20 16 32
+  below 768px); content column max 1200px, centred; sections 16 apart.
+- **Cards:** padding 16; table cards `16 0 8` with a 16px inset on the
+  first/last cell. Tables: 48px rows and header, cells padding 12, rounded
+  (8px) Ivory highlight on the hovered row.
 - **Controls:** 40 default, 44 toolbars/search/login, 32 `sm` (dialogs,
   inline edit, in-table actions); icon buttons 40 / 36 / 28. Coarse pointers
   get 44px hit areas on icon-only buttons and pagination.
-- **Radii:** 4 bars/checkbox · 8 nav, icon buttons, menu items, tooltip ·
-  10 buttons and fields · 12 menus, popovers, toasts, note cards · 16 cards
-  and dialogs · full for pills, avatars and dots.
+- **Radii (Intercom scale):** 4 `xs` bars/checkbox · 6 `sm` nav items, icon
+  buttons, menu items, tooltip · 8 `md` buttons and fields, row highlight ·
+  12 `lg` menus, popovers, toasts, note cards · 16 `xl` panels, cards and
+  dialogs · full for pills, avatars and dots.
 - **Borders:** hairline 0.5px by default (`--default-border-width`); 1px for
   chart axes, 2px for the active tab underline. Dashed only for "+ Adicionar"
   chips and drop zones.
-- **Elevation:** none on cards, tables, sidebar. `shadow-1` menus, popovers,
+- **Elevation (Intercom values):** none on cards and tables. `shadow-panel`
+  (1px ring + 0 1px 4px) floating panels; `shadow-soft` the active nav pill;
+  `shadow-raised` hover on linked KPI cards; `shadow-1` menus, popovers,
   toasts; `shadow-2` dialogs and sheets over a 40% Slate scrim.
+- **Status in tables:** `StatusBadge variant="dot"` — 16px dot in the tone's
+  hue with a 4px ring in its tint, label in body ink. Pills elsewhere.
 - **Focus:** `outline 2px solid #2A78D6`, offset 2, everywhere (no box-shadow
   rings — they vanish in forced-colours mode).
 - **Motion:** 150ms standard easing on colour/border; overlays fade + 4px
@@ -219,22 +232,29 @@ code.
 
 ## Shell
 
-- **Sidebar** 200px on `#F5F4ED`, hairline right border, padding 20/12,
-  sections 24 apart. Brand row: 28px clay mark (r8) + "JVL" serif 22/500 +
+- **Sidebar** 200px directly on the canvas (no edge), padding 20/12,
+  sections 24 apart. Brand row: 28px clay mark (r8) + "JVL" 22/500 +
   the notifications bell (36px ghost). Group label "Área de trabalho" 12px.
-  Items 40px, r8, 18px icons, `#3D3D3A`; hover sidebar-hover; active
-  sidebar-active + Slate + 500 + `aria-current="page"`. Unread count = white
+  Items 32px, r6, 16px icons, `#3D3D3A`; hover sidebar-hover; active =
+  white pill + `shadow-soft` + Slate + 500 + `aria-current="page"`. Unread count = white
   pill with hairline on "Notificações". User card at the bottom: white, r12,
   hairline, 32px avatar, name + email, opens the account menu.
 - **No top header on desktop.** Detail pages put a breadcrumb inside the
-  page. The sidebar collapses to a 64px icon rail (icons only, names as
+  page. The sidebar collapses to a 56px icon rail (icons only, names as
   tooltips, unread = dot on the bell icon, avatar only) from a 36px ghost toggle
   (`PanelLeftClose` / `PanelLeftOpen`, tooltip with ⌘B) that leads the page
   title row (`PageHeader`) or the breadcrumb row (`PageBreadcrumb`); the
   choice is remembered in localStorage (`crm.sidebar.open`). Below 768px: a sticky 56px top bar (menu trigger, mark + "JVL",
   bell) and the sidebar as a sheet.
-- **Page header:** optional 13px eyebrow (e.g. the date), serif `<h1>`,
-  optional 15px subline, actions on the right (wrap below on narrow screens).
+- **Page header:** the main panel's sticky header bar (16/24, hairline
+  under): sidebar toggle, optional back link, `<h1>` (one line, truncated),
+  pills and a muted subline, actions on the right.
+- **Side panels** (`PageContainer` `aside` / `asideEnd`): 240px left and
+  300px right floating panels with a sticky title row and a hide button;
+  from 768px to 1279px the right one stacks under the left. A hidden
+  panel's show button (dashed panel icon) sits in the header bar. The
+  customer page uses them for Cliente (identity + Registos nav) and
+  Detalhes (Contacto, Pessoas de contacto, Morada, Empresa, Etiquetas).
 
 ## Components
 

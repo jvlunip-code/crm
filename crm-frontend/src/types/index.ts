@@ -3,8 +3,6 @@ export type Customer = {
   name: string;
   email: string;
   phone: string;
-  /** Alternative contact number; '' when none. */
-  secondaryPhone?: string;
   company: string;
   nif: string | null;
   iban: string | null;
@@ -150,6 +148,22 @@ export type CustomerDocument = {
   url: string;
   uploadedAt: string;
 };
+
+/** A person who answers for the customer: name + phone and/or email. */
+export type CustomerContact = {
+  id: number;
+  customer: number;
+  name: string;
+  /** Free text: "Gerente", "Contabilista"…; '' when none. */
+  role: string;
+  /** '' when none. */
+  phone: string;
+  /** '' when none. */
+  email: string;
+  createdAt: string;
+};
+
+export type CustomerContactInput = Pick<CustomerContact, 'name' | 'role' | 'phone' | 'email'>;
 
 export type CustomerAddress = {
   id: number;

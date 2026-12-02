@@ -4,9 +4,10 @@ from rest_framework.decorators import action
 from rest_framework.pagination import PageNumberPagination
 from rest_framework.response import Response
 from django.shortcuts import get_object_or_404
-from .models import Customer, CustomerAddress, Tag
+from .models import Customer, CustomerAddress, CustomerContact, Tag
 from .serializers import (
     CustomerAddressSerializer,
+    CustomerContactSerializer,
     CustomerSerializer,
     CustomerSuggestionSerializer,
     TagSerializer,
@@ -123,6 +124,27 @@ class CustomerAddressViewSet(viewsets.ViewSet):
         address = get_object_or_404(CustomerAddress, customer=customer)
         address.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class CustomerContactViewSet(viewsets.ModelViewSet):
+    """Contacts nested under a customer: /customers/{customer_pk}/contacts/.
+    Unpaginated (a customer has a handful)."""
+
+    serializer_class = CustomerContactSerializer
+    pagination_class = None
+
+    def _customer(self):
+        return get_object_or_404(Customer, pk=self.kwargs['customer_pk'])
+
+    def get_queryset(self):
+        return CustomerContact.objects.filter(customer_id=self.kwargs['customer_pk'])
+
+    def list(self, request, *args, **kwargs):
+        self._customer()  # 404 for an unknown customer, not an empty list
+        return super().list(request, *args, **kwargs)
+
+    def perform_create(self, serializer):
+        serializer.save(customer=self._customer())
 
 
 class TagViewSet(viewsets.ModelViewSet):

@@ -3,13 +3,13 @@ import * as React from 'react';
 import { cn } from '@/lib/utils';
 
 /**
- * Titled panel (DESIGN.md › Space): white, hairline, r16, padding 24, no
- * shadow. Head = serif `<h2>` (`type-heading` 22, or `type-heading-sm` 20 with
- * `size="side"` for side-column cards) over an optional muted description,
+ * Titled panel (DESIGN.md › Space): white, hairline, r16, padding 16, no
+ * shadow. Head = Inter `<h2>` (`type-heading` 16/24 600; `size="side"` uses
+ * `type-heading-sm`, the same scale) over an optional muted description,
  * with `action` on the right (a link, a count pill, a headline figure).
  *
- * `flush` is for tables and lists that run edge to edge: the card pads 24 0 8
- * and only the head and footer keep the 24px side padding — give the table
+ * `flush` is for tables and lists that run edge to edge: the card pads 16 0 8
+ * and only the head and footer keep the 16px side padding — give the table
  * `<Table inset>` so its first/last cells line up with the title.
  * `footer` sits at the bottom behind a hairline (totals, "Ver todos").
  */
@@ -38,7 +38,7 @@ export function SectionCard({
   const titleId = React.useId();
   const Heading = headingLevel === 3 ? 'h3' : 'h2';
   const hasHead = Boolean(title || description || action);
-  const pad = flush ? 'px-6' : '';
+  const pad = flush ? 'px-4' : '';
 
   return (
     <section
@@ -47,7 +47,7 @@ export function SectionCard({
       aria-labelledby={title ? titleId : undefined}
       className={cn(
         'flex min-w-0 flex-col overflow-hidden rounded-xl border border-border bg-card text-card-foreground',
-        flush ? 'gap-4 pt-6 pb-2' : 'gap-4 p-6',
+        flush ? 'gap-3 pt-4 pb-2' : 'gap-3 p-4',
         className,
       )}
       {...props}
@@ -82,7 +82,7 @@ export function SectionCard({
           data-slot="section-card-footer"
           className={cn(
             'mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4',
-            flush && 'px-6 pb-4',
+            flush && 'px-4 pb-4',
           )}
         >
           {footer}
