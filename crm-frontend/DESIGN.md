@@ -227,7 +227,8 @@ code.
   pill with hairline on "Notificações". User card at the bottom: white, r12,
   hairline, 32px avatar, name + email, opens the account menu.
 - **No top header on desktop.** Detail pages put a breadcrumb inside the
-  page. The sidebar collapses off-canvas from a 36px ghost toggle
+  page. The sidebar collapses to a 64px icon rail (icons only, names as
+  tooltips, unread = dot on the bell icon, avatar only) from a 36px ghost toggle
   (`PanelLeftClose` / `PanelLeftOpen`, tooltip with ⌘B) that leads the page
   title row (`PageHeader`) or the breadcrumb row (`PageBreadcrumb`); the
   choice is remembered in localStorage (`crm.sidebar.open`). Below 768px: a sticky 56px top bar (menu trigger, mark + "JVL",
