@@ -19,23 +19,19 @@ const COUNT = new Intl.NumberFormat('pt-PT');
  * Secondary floating sidebar of the customer page (Intercom structure): the
  * customer's identity as the panel title, then the record sections as 32px
  * nav items (active = white pill with a soft lift) with trailing counts.
- * Selecting one swaps the records card in the main panel (`?tab=`). The
- * contact / address / company / tag sections follow as `children`.
+ * Selecting one swaps the records card in the main panel (`?tab=`).
  */
 export function CustomerAside({
   customer,
   tab,
   onTabChange,
   counts,
-  children,
 }: {
   customer: Customer;
   tab: RecordTab;
   onTabChange: (tab: RecordTab) => void;
   /** `null` while loading. */
   counts: Record<RecordTab, number | null>;
-  /** Detail sections under the nav (`CustomerSideCards variant="panel"`). */
-  children?: React.ReactNode;
 }) {
   const navLabelId = React.useId();
 
@@ -47,7 +43,7 @@ export function CustomerAside({
   const subline = [company, customer.nif ? `NIF ${formatNif(customer.nif)}` : null].filter(Boolean);
 
   return (
-    <div className="flex flex-col gap-6 py-4">
+    <div className="flex flex-col gap-6 pt-1 pb-4">
       {/* Identity: the header bar carries the name below 768px. */}
       <div className="hidden flex-col items-start gap-3 px-4 md:flex">
         <InitialsAvatar name={customer.name} id={customer.id} size="lg" />
@@ -95,8 +91,6 @@ export function CustomerAside({
           })}
         </ul>
       </nav>
-
-      {children && <div className="flex flex-col">{children}</div>}
     </div>
   );
 }

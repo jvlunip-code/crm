@@ -2,6 +2,8 @@ import * as React from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { SidebarToggle } from '@/components/layout/SidebarToggle';
+import { PanelToggle } from '@/components/shared/PanelToggle';
+import { usePagePanels } from '@/components/shared/page-panels';
 import { cn } from '@/lib/utils';
 
 /**
@@ -9,7 +11,9 @@ import { cn } from '@/lib/utils';
  * optional back link ("← Clientes /"), the page's single serif `<h1>`, pills
  * and a muted subline beside it, and the page actions on the right. Padding
  * 16/24 with a hairline underneath; it sticks to the top of the panel while
- * the content scrolls. Pass it as `PageContainer`'s `header`.
+ * the content scrolls. Pass it as `PageContainer`'s `header`. When the page
+ * has side panels and one is hidden, its "show" button appears here: the
+ * left panel's after the sidebar toggle, the right panel's after the actions.
  */
 interface PageHeaderProps extends Omit<React.ComponentProps<'header'>, 'title'> {
   title: React.ReactNode;
@@ -39,6 +43,7 @@ export function PageHeader({
   ...props
 }: PageHeaderProps) {
   const subline = [eyebrow, description].filter(Boolean);
+  const { start, end } = usePagePanels();
 
   return (
     <header
@@ -50,7 +55,8 @@ export function PageHeader({
       {...props}
     >
       <SidebarToggle className="-ml-2" />
-      <div className="flex min-w-0 flex-1 basis-60 flex-wrap items-center gap-x-3 gap-y-0.5 md:flex-nowrap">
+      {start && !start.open && <PanelToggle side="start" panel={start} className="-ml-2" />}
+      <div className="flex min-w-0 flex-1 basis-48 flex-wrap items-center gap-x-3 gap-y-0.5 md:flex-nowrap">
         {back && (
           <span className="flex shrink-0 items-center gap-2 type-nav text-muted-foreground">
             <Link
@@ -84,6 +90,7 @@ export function PageHeader({
           {actions}
         </div>
       )}
+      {end && !end.open && <PanelToggle side="end" panel={end} className="-mr-2" />}
     </header>
   );
 }

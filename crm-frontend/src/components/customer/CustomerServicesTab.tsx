@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { ChevronRight, MoreHorizontal, Package, Plus } from 'lucide-react';
+import { ChevronRight, MapPin, MoreHorizontal, Package, Plus } from 'lucide-react';
 import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -10,14 +10,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ConfirmDeleteDialog } from '@/components/shared/ConfirmDeleteDialog';
 import { EmptyState } from '@/components/shared/EmptyState';
@@ -40,10 +32,33 @@ interface CustomerServicesTabProps {
 const formatMoney = (valor: number, moeda: string) =>
   new Intl.NumberFormat('pt-PT', { style: 'currency', currency: moeda }).format(valor);
 
+/** Small "label value" pill for a service's reference fields. */
+function Pill({
+  label,
+  mono = false,
+  children,
+}: {
+  label: string;
+  mono?: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <span className="inline-flex h-6 max-w-full min-w-0 items-center gap-1.5 rounded-full border border-border bg-background px-2.5 type-dense">
+      <span className="shrink-0 text-muted-foreground">{label}</span>
+      <span className={cn('min-w-0 truncate text-foreground', mono && 'tabular-nums')}>
+        {children}
+      </span>
+    </span>
+  );
+}
+
 /**
- * Services table inside the detail page's records card. Keeps every column
- * (PLAN decision 14) and scrolls sideways inside the card; parents expand to
- * show their sub-services.
+ * Services as cards inside the detail page's records card (no sideways
+ * scroll): access number, tarifário, monthly value and menu on top; then
+ * pills for the operator, the end date (tinted when it ends soon; none when
+ * there is no date) and only the filled-in reference fields; the address on
+ * one line. Sub-services fold
+ * inside their parent card behind a "N sub-serviços · total" row.
  */
 export function CustomerServicesTab({
   customerId,
@@ -108,138 +123,195 @@ export function CustomerServicesTab({
     );
   }
 
-  const muted = (value: string) =>
-    value ? value : <span className="text-foreground-tertiary">—</span>;
+  const renderMenu = (service: CustomerService, isChild: boolean) => (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          className="-mr-1.5 shrink-0"
+          aria-label={`Ações para ${service.acesso}`}
+        >
+          <MoreHorizontal />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-52">
+        <DropdownMenuItem onClick={() => onOpenServiceDialog({ mode: 'edit', service })}>
+          Editar
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={() => onOpenServiceDialog({ mode: 'duplicate', service })}>
+          Duplicar
+        </DropdownMenuItem>
+        {!isChild && (
+          <DropdownMenuItem
+            onClick={() => onOpenServiceDialog({ mode: 'create', parentId: service.id })}
+          >
+            Adicionar sub-serviço
+          </DropdownMenuItem>
+        )}
+        <DropdownMenuSeparator />
+        <DropdownMenuItem variant="destructive" onSelect={() => pendingDelete.request(service)}>
+          Eliminar
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
 
-  const renderServiceRow = (service: CustomerService, isChild = false) => {
-    const children = getChildren(service.id);
-    const hasChildren = children.length > 0;
-    const isExpanded = expandedRows.has(service.id);
+  /** End date as a pill: tinted when it ends soon or has ended. */
+  const endPill = (service: CustomerService) => {
+    if (!service.dataFim) return null;
     const urgency = serviceEndUrgency(service.dataFim, today);
+    if (urgency?.urgent) {
+      return (
+        <StatusBadge tone={urgency.tone}>
+          {formatServiceDate(service.dataFim)} · {urgency.label}
+        </StatusBadge>
+      );
+    }
+    return <Pill label="Fim">{formatServiceDate(service.dataFim)}</Pill>;
+  };
+
+  /** Reference fields as pills, only the ones that are filled in. */
+  const refPills = (service: CustomerService) =>
+    [
+      service.conta && (
+        <Pill key="conta" label="Conta" mono>
+          {service.conta}
+        </Pill>
+      ),
+      service.cvp && (
+        <Pill key="cvp" label="CVP" mono>
+          {service.cvp}
+        </Pill>
+      ),
+      service.numClient && (
+        <Pill key="cliente" label="Nº cliente" mono>
+          {service.numClient}
+        </Pill>
+      ),
+      service.numServico && (
+        <Pill key="servico" label="Nº serviço" mono>
+          {service.numServico}
+        </Pill>
+      ),
+    ].filter(Boolean);
+
+  const value = (service: CustomerService) => (
+    <span className="shrink-0 type-section whitespace-nowrap text-foreground tabular-nums">
+      {formatMoney(service.valor, service.moeda)}
+      <span className="font-normal text-muted-foreground">/mês</span>
+    </span>
+  );
+
+  const renderCard = (service: CustomerService) => {
+    const children = getChildren(service.id);
+    const isExpanded = expandedRows.has(service.id);
+    const pills = refPills(service);
 
     return (
-      <React.Fragment key={service.id}>
-        <TableRow className={cn(isChild && 'bg-background/60')}>
-          <TableCell className="font-medium">
-            <div className={cn('flex items-center gap-1.5', isChild && 'pl-8')}>
-              {!isChild && hasChildren ? (
-                <Button
-                  variant="ghost"
-                  size="icon-xs"
-                  className="-ml-1"
-                  onClick={() => toggleExpand(service.id)}
-                  aria-expanded={isExpanded}
-                  aria-label={`${isExpanded ? 'Ocultar' : 'Mostrar'} sub-serviços de ${service.acesso}`}
-                >
-                  <ChevronRight className={cn('transition-transform', isExpanded && 'rotate-90')} />
-                </Button>
-              ) : !isChild ? (
-                <span aria-hidden className="-ml-1 inline-block w-7" />
-              ) : null}
-              <span className="type-mono">{service.acesso}</span>
-              {!isChild && hasChildren && (
-                <span className="type-caption text-muted-foreground tabular-nums">
-                  <span className="sr-only">, </span>+{children.length}
-                  <span className="sr-only"> sub-serviços</span>
-                </span>
+      <li
+        key={service.id}
+        className="flex min-w-0 flex-col gap-3 rounded-lg border border-border bg-card p-4 transition-colors hover:border-border-strong"
+      >
+        <div className="flex items-start gap-3">
+          <div className="flex min-w-0 flex-1 flex-col gap-1">
+            <span className="type-mono font-medium text-foreground">{service.acesso}</span>
+            <p
+              className={cn(
+                'min-w-0 type-dense break-words',
+                service.tarifario ? 'text-foreground-secondary' : 'text-foreground-tertiary',
               )}
-            </div>
-          </TableCell>
-          <TableCell>{muted(service.tarifario)}</TableCell>
-          <TableCell>
-            {service.operadora ? <Badge tone="chip">{service.operadora}</Badge> : muted('')}
-          </TableCell>
-          <TableCell className="text-right whitespace-nowrap">
-            {formatMoney(service.valor, service.moeda)}
-            <span className="text-muted-foreground">/mês</span>
-          </TableCell>
-          <TableCell className="text-foreground-secondary">{muted(service.conta)}</TableCell>
-          <TableCell className="text-foreground-secondary">{muted(service.cvp)}</TableCell>
-          <TableCell className="text-foreground-secondary">{muted(service.numClient)}</TableCell>
-          <TableCell className="text-foreground-secondary">
-            {service.numServico ? (
-              <span className="type-mono">{service.numServico}</span>
-            ) : (
-              muted('')
-            )}
-          </TableCell>
-          <TableCell
-            className="max-w-60 truncate text-foreground-secondary"
-            title={service.morada || undefined}
+            >
+              {service.tarifario || 'Sem tarifário'}
+            </p>
+          </div>
+          {value(service)}
+          {renderMenu(service, false)}
+        </div>
+
+        {(service.operadora || service.dataFim || pills.length > 0) && (
+          <div className="flex flex-wrap items-center gap-1.5">
+            {service.operadora && <Badge tone="chip">{service.operadora}</Badge>}
+            {endPill(service)}
+            {pills}
+          </div>
+        )}
+
+        {service.morada && (
+          <p
+            className="flex min-w-0 items-center gap-1.5 type-dense text-muted-foreground"
+            title={service.morada}
           >
-            {muted(service.morada)}
-          </TableCell>
-          <TableCell>
-            <div className="flex items-center gap-2">
-              <span className={cn(!service.dataFim && 'text-foreground-tertiary')}>
-                {formatServiceDate(service.dataFim)}
-              </span>
-              {urgency?.urgent && <StatusBadge tone={urgency.tone}>{urgency.label}</StatusBadge>}
-            </div>
-          </TableCell>
-          <TableCell className="w-12 text-right">
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon-sm" aria-label={`Ações para ${service.acesso}`}>
-                  <MoreHorizontal />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-52">
-                <DropdownMenuItem onClick={() => onOpenServiceDialog({ mode: 'edit', service })}>
-                  Editar
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  onClick={() => onOpenServiceDialog({ mode: 'duplicate', service })}
-                >
-                  Duplicar
-                </DropdownMenuItem>
-                {!isChild && (
-                  <DropdownMenuItem
-                    onClick={() => onOpenServiceDialog({ mode: 'create', parentId: service.id })}
-                  >
-                    Adicionar sub-serviço
-                  </DropdownMenuItem>
+            <MapPin aria-hidden className="size-3.5 shrink-0" />
+            <span className="truncate">{service.morada}</span>
+          </p>
+        )}
+
+        {children.length > 0 && (
+          <div className="-mx-4 -mb-4 border-t border-border">
+            <button
+              type="button"
+              onClick={() => toggleExpand(service.id)}
+              aria-expanded={isExpanded}
+              className="flex w-full cursor-pointer items-center gap-1.5 px-4 py-2.5 text-left type-dense text-foreground-secondary transition-colors hover:bg-background"
+            >
+              <ChevronRight
+                aria-hidden
+                className={cn('size-4 transition-transform', isExpanded && 'rotate-90')}
+              />
+              {children.length} sub-serviço{children.length === 1 ? '' : 's'}
+              <span className="ml-auto tabular-nums">
+                {formatMoney(
+                  children.reduce((sum, c) => sum + c.valor, 0),
+                  service.moeda,
                 )}
-                <DropdownMenuSeparator />
-                <DropdownMenuItem
-                  variant="destructive"
-                  onSelect={() => pendingDelete.request(service)}
-                >
-                  Eliminar
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </TableCell>
-        </TableRow>
-        {!isChild && isExpanded && children.map((child) => renderServiceRow(child, true))}
-      </React.Fragment>
+                <span className="text-muted-foreground">/mês</span>
+              </span>
+            </button>
+            {isExpanded && (
+              <ul className="flex flex-col border-t border-border bg-background">
+                {children.map((child) => (
+                  <li
+                    key={child.id}
+                    className="flex flex-col gap-2 border-b border-border px-4 py-3 last:border-b-0 last:rounded-b-lg"
+                  >
+                    <div className="flex items-start gap-3">
+                      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                        <span className="type-mono text-foreground">{child.acesso}</span>
+                        {child.tarifario && (
+                          <span className="type-dense break-words text-foreground-secondary">
+                            {child.tarifario}
+                          </span>
+                        )}
+                      </div>
+                      {value(child)}
+                      {renderMenu(child, true)}
+                    </div>
+                    {(child.operadora || child.dataFim || refPills(child).length > 0) && (
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {child.operadora && <Badge tone="chip">{child.operadora}</Badge>}
+                        {endPill(child)}
+                        {refPills(child)}
+                      </div>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
+      </li>
     );
   };
 
   return (
     <>
-      <div className="pb-2">
-        <Table inset>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Acesso (ID)</TableHead>
-              <TableHead>Tarifário</TableHead>
-              <TableHead>Operadora</TableHead>
-              <TableHead className="text-right">Valor</TableHead>
-              <TableHead>Conta</TableHead>
-              <TableHead>CVP</TableHead>
-              <TableHead>Nº cliente</TableHead>
-              <TableHead>Nº serviço</TableHead>
-              <TableHead>Morada</TableHead>
-              <TableHead>Data fim</TableHead>
-              <TableHead className="w-12">
-                <span className="sr-only">Ações</span>
-              </TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>{parentServices.map((service) => renderServiceRow(service))}</TableBody>
-        </Table>
-      </div>
+      <ul
+        aria-label="Serviços"
+        className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,20rem),1fr))] items-start gap-3 p-4"
+      >
+        {parentServices.map(renderCard)}
+      </ul>
 
       <ConfirmDeleteDialog
         open={pendingDelete.open}

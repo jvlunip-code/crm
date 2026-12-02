@@ -40,18 +40,16 @@ export function CustomerActions({ customer, onNewService }: CustomerActionsProps
   return (
     <>
       {customer.email && (
-        <Button variant="outline" size="sm" asChild>
-          <a href={`mailto:${customer.email}`}>
+        <Button variant="outline" size="icon-sm" asChild>
+          <a href={`mailto:${customer.email}`} aria-label="Enviar email" title="Enviar email">
             <Mail aria-hidden />
-            Email
           </a>
         </Button>
       )}
       {customer.phone && (
-        <Button variant="outline" size="sm" asChild>
-          <a href={`tel:${customer.phone}`}>
+        <Button variant="outline" size="icon-sm" asChild>
+          <a href={`tel:${customer.phone}`} aria-label="Ligar" title="Ligar">
             <Phone aria-hidden />
-            Ligar
           </a>
         </Button>
       )}

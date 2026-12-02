@@ -117,12 +117,11 @@ export function CustomerDetailPage() {
 
   return (
     <PageContainer
+      panelsKey="crm.customer.panels"
       asideLabel="Cliente"
-      aside={
-        <CustomerAside customer={customer} tab={tab} onTabChange={setTab} counts={counts}>
-          <CustomerSideCards customer={customer} address={address} variant="panel" />
-        </CustomerAside>
-      }
+      aside={<CustomerAside customer={customer} tab={tab} onTabChange={setTab} counts={counts} />}
+      asideEndLabel="Detalhes"
+      asideEnd={<CustomerSideCards customer={customer} address={address} variant="panel" />}
       header={
         <PageHeader
           back={BACK}
