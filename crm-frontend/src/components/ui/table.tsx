@@ -35,6 +35,11 @@ function useHorizontalOverflow<E extends HTMLElement>() {
  * While the table is wider than its container, the scroller becomes a
  * focusable region (named by `scrollLabel`) so keyboard users can scroll it
  * with the arrow keys; it is not a tab stop otherwise.
+ *
+ * Pinned first column: pass `sticky` to that column's `TableHead` and
+ * `TableCell`s. They stay put (opaque card fill, row hover still applies)
+ * while the rest scrolls underneath, with a hairline on their right edge
+ * only while the table overflows.
  */
 function Table({
   className,
@@ -47,6 +52,7 @@ function Table({
     <div
       ref={setScroller}
       data-slot="table-container"
+      data-overflows={overflows || undefined}
       {...(overflows && { tabIndex: 0, role: 'region', 'aria-label': scrollLabel })}
       className="relative w-full scrollbar-panel overflow-x-auto focus-visible:-outline-offset-2"
     >
@@ -111,11 +117,19 @@ function TableRow({ className, ...props }: React.ComponentProps<'tr'>) {
   );
 }
 
-function TableHead({ className, ...props }: React.ComponentProps<'th'>) {
+const STICKY_CELL =
+  'sticky left-0 z-10 bg-card [[data-overflows]_&]:shadow-[1px_0_0_var(--border)]';
+
+function TableHead({
+  className,
+  sticky = false,
+  ...props
+}: React.ComponentProps<'th'> & { sticky?: boolean }) {
   return (
     <th
       data-slot="table-head"
       className={cn(
+        sticky && STICKY_CELL,
         'h-12 px-3 py-0 text-left align-middle type-table-head whitespace-nowrap text-muted-foreground [&:has([role=checkbox])]:pr-0',
         className,
       )}
@@ -124,11 +138,16 @@ function TableHead({ className, ...props }: React.ComponentProps<'th'>) {
   );
 }
 
-function TableCell({ className, ...props }: React.ComponentProps<'td'>) {
+function TableCell({
+  className,
+  sticky = false,
+  ...props
+}: React.ComponentProps<'td'> & { sticky?: boolean }) {
   return (
     <td
       data-slot="table-cell"
       className={cn(
+        sticky && STICKY_CELL,
         'h-12 px-3 py-2 align-middle whitespace-nowrap transition-colors [&:has([role=checkbox])]:pr-0',
         className,
       )}

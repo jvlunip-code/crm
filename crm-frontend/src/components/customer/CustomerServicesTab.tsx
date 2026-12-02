@@ -42,8 +42,8 @@ const formatMoney = (valor: number, moeda: string) =>
 
 /**
  * Services table inside the detail page's records card. Keeps every column
- * (PLAN decision 14) and scrolls sideways inside the card; parents expand to
- * show their sub-services.
+ * (PLAN decision 14) and scrolls sideways inside the card with the Acesso
+ * column pinned; parents expand to show their sub-services.
  */
 export function CustomerServicesTab({
   customerId,
@@ -119,8 +119,10 @@ export function CustomerServicesTab({
 
     return (
       <React.Fragment key={service.id}>
-        <TableRow className={cn(isChild && 'bg-background/60')}>
-          <TableCell className="font-medium">
+        {/* Sub-service rows tint their cells (opaque, so the pinned Acesso
+            cell matches the rest of the row). */}
+        <TableRow className={cn(isChild && '[&>td]:bg-background')}>
+          <TableCell sticky className="font-medium">
             <div className={cn('flex items-center gap-1.5', isChild && 'pl-8')}>
               {!isChild && hasChildren ? (
                 <Button
@@ -226,7 +228,7 @@ export function CustomerServicesTab({
         <Table inset>
           <TableHeader>
             <TableRow>
-              <TableHead>Acesso (ID)</TableHead>
+              <TableHead sticky>Acesso (ID)</TableHead>
               <TableHead>Tarifário</TableHead>
               <TableHead>Operadora</TableHead>
               <TableHead className="text-right">Valor</TableHead>
