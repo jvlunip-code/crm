@@ -15,8 +15,10 @@ function readSidebarOpen(): boolean {
 }
 
 /**
- * Hearth shell: 200px sidebar (width set by `ui/sidebar`) and an Ivory canvas
- * with no desktop header. On desktop the sidebar collapses to a 64px icon rail
+ * Floating shell (Intercom structure, Hearth colours): from 768px the app is
+ * a fixed-height canvas (`bg-sidebar`); the 200px sidebar sits directly on
+ * it and each page renders its own floating panel(s) via `PageContainer`
+ * with 8px of canvas around them. On desktop the sidebar collapses to a 64px icon rail
  * from the `SidebarToggle` in each page's title row (or Cmd/Ctrl+B); the
  * choice is remembered in localStorage. Below 768px a sticky top bar opens the sidebar
  * as a sheet. Pages own their padding (`PageContainer`).
@@ -34,13 +36,18 @@ export function Layout() {
   }, []);
 
   return (
-    <SidebarProvider open={open} onOpenChange={handleOpenChange}>
+    <SidebarProvider
+      open={open}
+      onOpenChange={handleOpenChange}
+      className="md:h-svh md:overflow-hidden md:bg-sidebar"
+    >
       <AppSidebar />
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-w-0 flex-1 flex-col md:h-svh">
         <MobileTopBar />
         {/* min-w-0 lets wide content scroll inside its own container instead of
-            stretching the whole main area past the viewport. */}
-        <SidebarInset className="min-h-0 min-w-0">
+            stretching the whole main area past the viewport. From 768px the
+            inset is transparent canvas and the page's panels scroll inside. */}
+        <SidebarInset className="min-h-0 min-w-0 md:h-svh md:min-h-0 md:bg-transparent md:p-2 md:pl-0">
           <Outlet />
         </SidebarInset>
       </div>

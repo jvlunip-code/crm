@@ -4,16 +4,19 @@ import { UserX } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { EmptyState } from '@/components/shared/EmptyState';
-import { ListTabs, type ListTab } from '@/components/shared/ListTabs';
-import { PageBreadcrumb } from '@/components/shared/PageBreadcrumb';
 import { PageContainer } from '@/components/shared/PageContainer';
-import { SidebarToggle } from '@/components/layout/SidebarToggle';
+import { PageHeader } from '@/components/shared/PageHeader';
 import { useCustomer } from '@/hooks/use-customers';
 import { useCustomerServices } from '@/hooks/use-customer-services';
 import { useCustomerNotes } from '@/hooks/use-customer-notes';
 import { useCustomerDocuments } from '@/hooks/use-customer-documents';
 import { useCustomerAddress } from '@/hooks/use-customer-address';
-import { CustomerHeader } from '@/components/customer/CustomerHeader';
+import { CustomerActions } from '@/components/customer/CustomerHeader';
+import { CustomerAside } from '@/components/customer/CustomerAside';
+import { RECORD_LABELS, RECORD_TABS, type RecordTab } from '@/components/customer/record-tabs';
+import { StatusBadge } from '@/components/shared/StatusBadge';
+import { getStatusTone } from '@/lib/status';
+import { getStatusLabel } from '@/lib/utils';
 import { CustomerSummaryCards } from '@/components/customer/CustomerSummaryCards';
 import { CustomerSideCards } from '@/components/customer/CustomerSideCards';
 import { CustomerServicesTab } from '@/components/customer/CustomerServicesTab';
@@ -24,16 +27,15 @@ import {
   type ServiceDialogTarget,
 } from '@/components/customer/CustomerServiceDialog';
 
-type RecordTab = 'servicos' | 'documentos' | 'notas';
-const RECORD_TABS: RecordTab[] = ['servicos', 'documentos', 'notas'];
-
-const CRUMB_ROOT = { label: 'Clientes', to: '/customers' };
+const BACK = { label: 'Clientes', to: '/customers' };
 
 /**
- * Customer page (template `UserDetail`): breadcrumb, profile card, KPI row,
- * then a records card (Serviços / Documentos / Notas, `?tab=`) beside the
- * Contacto / Morada / Empresa / Etiquetas side cards. The two columns wrap
- * below 836px of content width, side cards first (the most frequent lookup).
+ * Customer page (Intercom structure): a floating aside (identity + the
+ * Serviços / Documentos / Notas nav, `?tab=`) beside the main panel, whose
+ * header bar has the back link, the name and the actions. The aside also
+ * holds the Contacto / Morada / Empresa / Etiquetas sections (flat, inline
+ * editing kept); the panel shows the KPI row and the selected records card
+ * at full width.
  */
 export function CustomerDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -72,12 +74,10 @@ export function CustomerDetailPage() {
 
   if (customerLoading) {
     return (
-      <PageContainer aria-busy>
-        <div className="flex items-center gap-3">
-          <SidebarToggle />
-          <Skeleton className="h-5 w-48" />
-        </div>
-        <Skeleton className="h-30 w-full rounded-xl" />
+      <PageContainer
+        aria-busy
+        header={<PageHeader back={BACK} title={<Skeleton className="h-6 w-48" />} />}
+      >
         <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,12.5rem),1fr))] gap-4">
           {Array.from({ length: 4 }).map((_, i) => (
             <Skeleton key={i} className="h-25 rounded-xl" />
@@ -90,8 +90,7 @@ export function CustomerDetailPage() {
 
   if (!customer) {
     return (
-      <PageContainer>
-        <PageBreadcrumb crumbs={[CRUMB_ROOT, { label: 'Cliente não encontrado' }]} />
+      <PageContainer header={<PageHeader back={BACK} title="Cliente não encontrado" />}>
         <EmptyState
           framed
           icon={<UserX />}
@@ -110,25 +109,38 @@ export function CustomerDetailPage() {
   const services = customerServices ?? [];
   const parentCount = services.filter((s) => !s.parentId).length;
 
-  const tabs: ListTab<RecordTab>[] = [
-    { value: 'servicos', label: 'Serviços', count: servicesLoading ? null : parentCount },
-    {
-      value: 'documentos',
-      label: 'Documentos',
-      count: documentsLoading ? null : (documents?.length ?? 0),
-    },
-    { value: 'notas', label: 'Notas', count: notesLoading ? null : (notes?.length ?? 0) },
-  ];
+  const counts: Record<RecordTab, number | null> = {
+    servicos: servicesLoading ? null : parentCount,
+    documentos: documentsLoading ? null : (documents?.length ?? 0),
+    notas: notesLoading ? null : (notes?.length ?? 0),
+  };
 
   return (
-    <PageContainer>
-      <PageBreadcrumb crumbs={[CRUMB_ROOT, { label: customer.name }]} />
-
-      <CustomerHeader
-        customer={customer}
-        onNewService={() => openServiceDialog({ mode: 'create' })}
-      />
-
+    <PageContainer
+      asideLabel="Cliente"
+      aside={
+        <CustomerAside customer={customer} tab={tab} onTabChange={setTab} counts={counts}>
+          <CustomerSideCards customer={customer} address={address} variant="panel" />
+        </CustomerAside>
+      }
+      header={
+        <PageHeader
+          back={BACK}
+          title={customer.name}
+          meta={
+            <StatusBadge tone={getStatusTone(customer.status)}>
+              {getStatusLabel(customer.status)}
+            </StatusBadge>
+          }
+          actions={
+            <CustomerActions
+              customer={customer}
+              onNewService={() => openServiceDialog({ mode: 'create' })}
+            />
+          }
+        />
+      }
+    >
       <CustomerSummaryCards
         services={services}
         documentsCount={documents?.length ?? 0}
@@ -136,55 +148,44 @@ export function CustomerDetailPage() {
         documentsLoading={documentsLoading}
       />
 
-      <div className="@container">
-        {/* Side cards come first in the DOM so the narrow, stacked view (side
-            cards above the records) keeps reading and focus order in step;
-            from 836px the grid places them in the right-hand column. */}
-        <div className="flex flex-col gap-4 @min-[836px]:grid @min-[836px]:grid-cols-[minmax(0,2fr)_minmax(300px,1fr)] @min-[836px]:items-start">
-          <div className="flex min-w-0 flex-col gap-4 @min-[836px]:col-start-2 @min-[836px]:row-start-1">
-            <CustomerSideCards customer={customer} address={address} />
-          </div>
-
-          <section
-            aria-label="Registos do cliente"
-            className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-border bg-card text-card-foreground @min-[836px]:col-start-1 @min-[836px]:row-start-1"
-          >
-            <ListTabs
-              value={tab}
-              onValueChange={setTab}
-              tabs={tabs}
-              size="card"
-              aria-label="Registos do cliente"
-              className="gap-0"
-              listClassName="px-4"
-            >
-              {tab === 'servicos' && (
-                <CustomerServicesTab
-                  customerId={customerId}
-                  services={services}
-                  isLoading={servicesLoading}
-                  onOpenServiceDialog={openServiceDialog}
-                />
-              )}
-              {tab === 'documentos' && (
-                <CustomerDocumentsTab
-                  customerId={customerId}
-                  documents={documents ?? []}
-                  isLoading={documentsLoading}
-                />
-              )}
-              {tab === 'notas' && (
-                <CustomerNotesTab
-                  customerId={customerId}
-                  customerName={customer.name}
-                  notes={notes ?? []}
-                  isLoading={notesLoading}
-                />
-              )}
-            </ListTabs>
-          </section>
+      <section
+        aria-labelledby="records-title"
+        className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-border bg-card text-card-foreground"
+      >
+        <div className="flex items-center gap-2 border-b border-border px-6 py-4">
+          <h2 id="records-title" className="type-heading-sm text-foreground">
+            {RECORD_LABELS[tab]}
+          </h2>
+          {counts[tab] !== null && (
+            <span className="type-dense text-muted-foreground tabular-nums">{counts[tab]}</span>
+          )}
         </div>
-      </div>
+        <div className="min-w-0">
+          {tab === 'servicos' && (
+            <CustomerServicesTab
+              customerId={customerId}
+              services={services}
+              isLoading={servicesLoading}
+              onOpenServiceDialog={openServiceDialog}
+            />
+          )}
+          {tab === 'documentos' && (
+            <CustomerDocumentsTab
+              customerId={customerId}
+              documents={documents ?? []}
+              isLoading={documentsLoading}
+            />
+          )}
+          {tab === 'notas' && (
+            <CustomerNotesTab
+              customerId={customerId}
+              customerName={customer.name}
+              notes={notes ?? []}
+              isLoading={notesLoading}
+            />
+          )}
+        </div>
+      </section>
 
       <CustomerServiceDialog
         customerId={customerId}

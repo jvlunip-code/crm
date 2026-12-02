@@ -161,13 +161,15 @@ export function EventsPage() {
   };
 
   return (
-    <PageContainer>
-      <PageHeader
-        title="Eventos"
-        meta={<Badge tone="chip">Dados de demonstração</Badge>}
-        description="Registo das ações sobre clientes, serviços e notificações."
-      />
-
+    <PageContainer
+      header={
+        <PageHeader
+          title="Eventos"
+          meta={<Badge tone="chip">Dados de demonstração</Badge>}
+          description="Registo das ações sobre clientes, serviços e notificações."
+        />
+      }
+    >
       <ListTabs
         value={entityTypeFilter}
         onValueChange={(value) => {

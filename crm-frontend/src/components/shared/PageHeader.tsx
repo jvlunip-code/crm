@@ -1,28 +1,34 @@
 import * as React from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowLeft } from 'lucide-react';
 import { SidebarToggle } from '@/components/layout/SidebarToggle';
 import { cn } from '@/lib/utils';
 
 /**
- * Page header (DESIGN.md › Shell): an optional 13px eyebrow (e.g. the date),
- * the page's single serif `<h1>`, an optional 15px muted subline, and the
- * page actions on the right (they wrap below the title on narrow screens).
- * No rule, no fill: it sits in the `PageContainer` column.
+ * Header bar of the main panel (Intercom structure): the sidebar toggle, an
+ * optional back link ("← Clientes /"), the page's single serif `<h1>`, pills
+ * and a muted subline beside it, and the page actions on the right. Padding
+ * 16/24 with a hairline underneath; it sticks to the top of the panel while
+ * the content scrolls. Pass it as `PageContainer`'s `header`.
  */
 interface PageHeaderProps extends Omit<React.ComponentProps<'header'>, 'title'> {
   title: React.ReactNode;
-  /** Small line above the title (dashboard date…). */
+  /** Parent page link shown before the title, for detail pages. */
+  back?: { label: string; to: string };
+  /** Muted text after the title (dashboard date…). */
   eyebrow?: React.ReactNode;
   /** Short identifier after the title (tabular sans, muted). */
   identifier?: React.ReactNode;
   /** Pills next to the title (status, "Dados de demonstração"…). */
   meta?: React.ReactNode;
-  /** Subline under the title (`type-lead`, muted). */
+  /** Muted subline after the title (counts, one-line explanation). */
   description?: React.ReactNode;
   actions?: React.ReactNode;
 }
 
 export function PageHeader({
   title,
+  back,
   eyebrow,
   identifier,
   meta,
@@ -32,34 +38,52 @@ export function PageHeader({
   children,
   ...props
 }: PageHeaderProps) {
+  const subline = [eyebrow, description].filter(Boolean);
+
   return (
     <header
       data-slot="page-header"
-      className={cn('flex flex-wrap items-end justify-between gap-4', className)}
+      className={cn(
+        'z-10 flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2 border-b border-border bg-background px-4 py-3 md:sticky md:top-0 md:min-h-16 md:px-6',
+        className,
+      )}
       {...props}
     >
-      {/* Two columns from 768px: the sidebar toggle beside the title line, and
-          the eyebrow / title / description stacked in the second column so
-          they stay left-aligned with each other. Below 768px the toggle is
-          hidden (the mobile top bar has the menu) and column 1 collapses. */}
-      <div className="grid min-w-0 grow basis-72 grid-cols-[auto_minmax(0,1fr)] gap-y-1.5 md:gap-x-3">
-        {eyebrow && <p className="col-start-2 type-dense text-muted-foreground">{eyebrow}</p>}
-        <SidebarToggle className="col-start-1 mt-0.5 self-start" />
-        <div className="col-start-2 flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1">
-          <h1 className="min-w-0 type-display break-words text-foreground">{title}</h1>
-          {identifier && (
-            <span className="type-body text-muted-foreground tabular-nums">{identifier}</span>
-          )}
-          {meta && <div className="flex flex-wrap items-center gap-1.5">{meta}</div>}
-        </div>
-        {description && (
-          <p className="col-start-2 max-w-[64ch] type-lead text-muted-foreground">
-            {description}
-          </p>
+      <SidebarToggle className="-ml-2" />
+      <div className="flex min-w-0 flex-1 basis-60 flex-wrap items-center gap-x-3 gap-y-0.5 md:flex-nowrap">
+        {back && (
+          <span className="flex shrink-0 items-center gap-2 type-nav text-muted-foreground">
+            <Link
+              to={back.to}
+              className="inline-flex items-center gap-1.5 rounded-xs font-medium text-link hover:text-link-hover"
+            >
+              <ArrowLeft aria-hidden className="size-4" />
+              {back.label}
+            </Link>
+            <span aria-hidden className="text-foreground-tertiary">
+              /
+            </span>
+          </span>
         )}
-        {children && <div className="col-start-2 flex min-w-0 flex-col gap-1.5">{children}</div>}
+        <h1 className="min-w-0 type-heading break-words text-foreground md:truncate">{title}</h1>
+        {identifier && (
+          <span className="shrink-0 type-body text-muted-foreground tabular-nums">
+            {identifier}
+          </span>
+        )}
+        {meta && <div className="flex shrink-0 flex-wrap items-center gap-1.5">{meta}</div>}
+        {subline.map((line, i) => (
+          <p key={i} className="shrink-0 type-dense text-muted-foreground">
+            {line}
+          </p>
+        ))}
+        {children}
       </div>
-      {actions && <div className="flex max-w-full min-w-0 flex-wrap items-center gap-2">{actions}</div>}
+      {actions && (
+        <div className="flex max-w-full min-w-0 shrink-0 flex-wrap items-center gap-2">
+          {actions}
+        </div>
+      )}
     </header>
   );
 }

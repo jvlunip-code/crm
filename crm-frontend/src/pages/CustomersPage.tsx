@@ -177,22 +177,24 @@ export function CustomersPage() {
         : 'Ainda não há clientes.';
 
   return (
-    <PageContainer>
-      <PageHeader
-        title="Clientes"
-        description={
-          totals
-            ? `${plural(totals.total, 'cliente', 'clientes')} · ${plural(totals.active, 'ativo', 'ativos')}`
-            : undefined
-        }
-        actions={
-          <Button onClick={handleCreate}>
-            <Plus aria-hidden />
-            Novo cliente
-          </Button>
-        }
-      />
-
+    <PageContainer
+      header={
+        <PageHeader
+          title="Clientes"
+          description={
+            totals
+              ? `${plural(totals.total, 'cliente', 'clientes')} · ${plural(totals.active, 'ativo', 'ativos')}`
+              : undefined
+          }
+          actions={
+            <Button onClick={handleCreate}>
+              <Plus aria-hidden />
+              Novo cliente
+            </Button>
+          }
+        />
+      }
+    >
       <ListTabs
         value={estado}
         onValueChange={handleEstadoChange}

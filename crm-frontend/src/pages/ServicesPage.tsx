@@ -105,22 +105,24 @@ export function ServicesPage() {
   }));
 
   return (
-    <PageContainer>
-      <PageHeader
-        title="Serviços"
-        description={
-          summary ? (
-            <span className="tabular-nums">
-              {formatCount(summary.services.total)} serviços ·{' '}
-              {formatCount(summary.services.active)} ativos ·{' '}
-              {formatCurrency(summary.services.activeValue)}/mês
-            </span>
-          ) : (
-            'Todos os serviços contratados pelos clientes, incluindo sub-serviços.'
-          )
-        }
-      />
-
+    <PageContainer
+      header={
+        <PageHeader
+          title="Serviços"
+          description={
+            summary ? (
+              <span className="tabular-nums">
+                {formatCount(summary.services.total)} serviços ·{' '}
+                {formatCount(summary.services.active)} ativos ·{' '}
+                {formatCurrency(summary.services.activeValue)}/mês
+              </span>
+            ) : (
+              'Todos os serviços contratados pelos clientes, incluindo sub-serviços.'
+            )
+          }
+        />
+      }
+    >
       <ListTabs
         value={ending}
         onValueChange={handleEndingChange}

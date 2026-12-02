@@ -29,26 +29,28 @@ export function DashboardPage() {
   const greeting = greetingFor(now);
 
   return (
-    <PageContainer>
-      <PageHeader
-        eyebrow={formatTodayLong(now)}
-        title={name ? `${greeting}, ${name}` : greeting}
-        actions={
-          <>
-            <Button variant="secondary" asChild>
-              <Link to="/services?ending=90">
-                <CalendarClock aria-hidden />
-                Ver serviços a terminar
-              </Link>
-            </Button>
-            <Button onClick={() => setCustomerDialogOpen(true)}>
-              <Plus aria-hidden />
-              Novo cliente
-            </Button>
-          </>
-        }
-      />
-
+    <PageContainer
+      header={
+        <PageHeader
+          eyebrow={formatTodayLong(now)}
+          title={name ? `${greeting}, ${name}` : greeting}
+          actions={
+            <>
+              <Button variant="secondary" asChild>
+                <Link to="/services?ending=90">
+                  <CalendarClock aria-hidden />
+                  Ver serviços a terminar
+                </Link>
+              </Button>
+              <Button onClick={() => setCustomerDialogOpen(true)}>
+                <Plus aria-hidden />
+                Novo cliente
+              </Button>
+            </>
+          }
+        />
+      }
+    >
       <DashboardKpis />
 
       <div className="flex flex-wrap gap-4">

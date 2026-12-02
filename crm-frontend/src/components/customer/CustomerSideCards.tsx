@@ -49,14 +49,22 @@ const empty = <span className="text-muted-foreground">—</span>;
  * The customer detail side column (template `UserDetail` › aside): Contacto,
  * Morada, Empresa and Etiquetas cards. Fields keep inline editing (hover or
  * focus shows the pencil; always visible on touch) and copy buttons.
+ * `variant="panel"` drops the card chrome for the customer page's floating
+ * aside: flat sections separated by hairlines.
  */
 export function CustomerSideCards({
   customer,
   address,
+  variant = 'cards',
 }: {
   customer: Customer;
   address?: CustomerAddress | null;
+  variant?: 'cards' | 'panel';
 }) {
+  const cardClass =
+    variant === 'panel'
+      ? 'rounded-none border-0 border-t border-border bg-transparent px-4 pt-5 pb-1'
+      : undefined;
   const [addressDialogOpen, setAddressDialogOpen] = React.useState(false);
   const [editingField, setEditingField] = React.useState<EditableField | null>(null);
   const [editValue, setEditValue] = React.useState('');
@@ -212,7 +220,7 @@ export function CustomerSideCards({
 
   return (
     <>
-      <SectionCard size="side" title="Contacto">
+      <SectionCard className={cardClass} size="side" title="Contacto">
         <DetailList>
           {renderEditable(
             'email',
@@ -242,9 +250,9 @@ export function CustomerSideCards({
       </SectionCard>
 
       <SectionCard
+        className={cn(SIDE_HEAD, cardClass)}
         size="side"
         title="Morada"
-        className={SIDE_HEAD}
         action={
           <Button
             variant="ghost"
@@ -283,7 +291,7 @@ export function CustomerSideCards({
         )}
       </SectionCard>
 
-      <SectionCard size="side" title="Empresa">
+      <SectionCard className={cardClass} size="side" title="Empresa">
         <DetailList columns={2}>
           {renderEditable(
             'company',
@@ -332,7 +340,7 @@ export function CustomerSideCards({
         </DetailList>
       </SectionCard>
 
-      <SectionCard size="side" title="Etiquetas">
+      <SectionCard className={cardClass} size="side" title="Etiquetas">
         <div className="flex flex-wrap items-center gap-2">
           {customer.tags.map((tag) => (
             <TagChip key={tag.id} tag={tag} />

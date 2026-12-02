@@ -295,26 +295,28 @@ export function NotificationsPage() {
   };
 
   return (
-    <PageContainer>
-      <PageHeader
-        title="Notificações"
-        description="Serviços a terminar, por ordem de urgência."
-        actions={
-          <Button
-            variant="secondary"
-            onClick={() =>
-              markAllRead
-                .mutateAsync()
-                .then(() => toast.success('Notificações marcadas como lidas'))
-                .catch(() => toast.error('Erro ao marcar como lidas'))
-            }
-            disabled={unreadCount === 0 || markAllRead.isPending}
-          >
-            Marcar todas como lidas
-          </Button>
-        }
-      />
-
+    <PageContainer
+      header={
+        <PageHeader
+          title="Notificações"
+          description="Serviços a terminar, por ordem de urgência."
+          actions={
+            <Button
+              variant="secondary"
+              onClick={() =>
+                markAllRead
+                  .mutateAsync()
+                  .then(() => toast.success('Notificações marcadas como lidas'))
+                  .catch(() => toast.error('Erro ao marcar como lidas'))
+              }
+              disabled={unreadCount === 0 || markAllRead.isPending}
+            >
+              Marcar todas como lidas
+            </Button>
+          }
+        />
+      }
+    >
       <ListTabs
         value={statusFilter}
         onValueChange={handleStatusChange}

@@ -277,6 +277,10 @@
      1 = menus, popovers, toasts; 2 = dialogs, sheets (over the overlay). */
   --shadow-1: 0 1px 2px rgb(20 20 19 / 0.04), 0 4px 12px rgb(20 20 19 / 0.08);
   --shadow-2: 0 2px 6px rgb(20 20 19 / 0.06), 0 16px 40px rgb(20 20 19 / 0.14);
+  /* Floating shell: panel = hairline ring + soft lift (main panel on the
+     canvas); soft = lift only (secondary sidebar, active nav pill). */
+  --shadow-panel: 0 0 0 0.5px var(--border), 0 1px 4px rgb(20 20 19 / 0.1);
+  --shadow-soft: 0 1px 4px rgb(20 20 19 / 0.12);
 
   /* Motion: colour/border transitions only */
   --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);

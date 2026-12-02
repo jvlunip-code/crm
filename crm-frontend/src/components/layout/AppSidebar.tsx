@@ -57,7 +57,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         <Link
           to="/"
           onClick={closeSheet}
-          className="ml-3 flex min-h-9 items-center gap-2.5 rounded-sm text-foreground group-data-[collapsible=icon]:ml-1.5"
+          className="ml-3 flex min-h-9 items-center gap-2.5 rounded-sm text-foreground group-data-[collapsible=icon]:ml-0.5"
         >
           <BrandMark />
           <span className="type-heading group-data-[collapsible=icon]:sr-only">JVL</span>
@@ -99,7 +99,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                         // Collapsed rail: the count pill is hidden, a dot on the icon remains.
                         <span
                           aria-hidden
-                          className="pointer-events-none absolute top-2 left-6 hidden size-2 rounded-full bg-status-info ring-2 ring-sidebar group-data-[collapsible=icon]:block"
+                          className="pointer-events-none absolute top-1 left-4.5 hidden size-2 rounded-full bg-status-info ring-2 ring-sidebar group-data-[collapsible=icon]:block"
                         />
                       )}
                       {showBadge && (
