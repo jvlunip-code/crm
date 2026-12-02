@@ -33,8 +33,12 @@ const isActive = (pathname: string, url: string) =>
 
 /**
  * Hearth sidebar (DESIGN.md › Shell): brand row with the notifications bell,
- * "Área de trabalho" nav, user card at the bottom. On mobile the same content
- * opens as a sheet from the top bar, which carries its own bell.
+ * "Área de trabalho" nav, user card at the bottom. On desktop it collapses
+ * to a 64px icon rail (`SidebarToggle`, Cmd/Ctrl+B): labels, wordmark and the
+ * user's name are visually hidden (kept for screen readers), each item shows
+ * its name as a tooltip, and unread notifications become a dot on the icon.
+ * On mobile the same content opens as a sheet from the top bar, which
+ * carries its own bell.
  */
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const { pathname } = useLocation();
@@ -48,17 +52,23 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   };
 
   return (
-    <Sidebar collapsible="offcanvas" {...props}>
+    <Sidebar collapsible="icon" {...props}>
       <SidebarHeader className="flex-row items-center justify-between gap-2">
         <Link
           to="/"
           onClick={closeSheet}
-          className="ml-3 flex min-h-9 items-center gap-2.5 rounded-sm text-foreground"
+          className="ml-3 flex min-h-9 items-center gap-2.5 rounded-sm text-foreground group-data-[collapsible=icon]:ml-1.5"
         >
           <BrandMark />
-          <span className="type-heading">JVL</span>
+          <span className="type-heading group-data-[collapsible=icon]:sr-only">JVL</span>
         </Link>
-        {!isMobile && <NotificationsBell side="right" align="start" />}
+        {!isMobile && (
+          <NotificationsBell
+            side="right"
+            align="start"
+            className="group-data-[collapsible=icon]:hidden"
+          />
+        )}
       </SidebarHeader>
 
       <SidebarContent>
@@ -72,17 +82,26 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                   const showBadge = item.hasBadge && unreadCount > 0;
                   return (
                     <SidebarMenuItem key={item.title}>
-                      <SidebarMenuButton asChild isActive={active}>
+                      <SidebarMenuButton asChild isActive={active} tooltip={item.title}>
                         <Link
                           to={item.url}
                           aria-current={active ? 'page' : undefined}
                           onClick={closeSheet}
                         >
                           <item.icon aria-hidden />
-                          <span>{item.title}</span>
+                          <span className="group-data-[collapsible=icon]:sr-only">
+                            {item.title}
+                          </span>
                           {showBadge && <span className="sr-only">, {unreadCount} por ler</span>}
                         </Link>
                       </SidebarMenuButton>
+                      {showBadge && (
+                        // Collapsed rail: the count pill is hidden, a dot on the icon remains.
+                        <span
+                          aria-hidden
+                          className="pointer-events-none absolute top-2 left-6 hidden size-2 rounded-full bg-status-info ring-2 ring-sidebar group-data-[collapsible=icon]:block"
+                        />
+                      )}
                       {showBadge && (
                         <SidebarMenuBadge aria-hidden>
                           {unreadCount > 99 ? '99+' : unreadCount}

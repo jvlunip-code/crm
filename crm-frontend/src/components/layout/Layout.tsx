@@ -16,9 +16,9 @@ function readSidebarOpen(): boolean {
 
 /**
  * Hearth shell: 200px sidebar (width set by `ui/sidebar`) and an Ivory canvas
- * with no desktop header. On desktop the sidebar collapses off-canvas from the
- * `SidebarToggle` in each page's title row (or Cmd/Ctrl+B); the choice is
- * remembered in localStorage. Below 768px a sticky top bar opens the sidebar
+ * with no desktop header. On desktop the sidebar collapses to a 64px icon rail
+ * from the `SidebarToggle` in each page's title row (or Cmd/Ctrl+B); the
+ * choice is remembered in localStorage. Below 768px a sticky top bar opens the sidebar
  * as a sheet. Pages own their padding (`PageContainer`).
  */
 export function Layout() {
