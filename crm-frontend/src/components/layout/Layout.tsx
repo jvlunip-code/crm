@@ -1,21 +1,40 @@
+import * as React from 'react';
 import { Outlet } from 'react-router-dom';
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
 import { AppSidebar } from './AppSidebar';
 import { MobileTopBar } from './MobileTopBar';
 
-// The desktop sidebar has no trigger, so it can never be hidden (this also
-// neutralises the provider's Cmd/Ctrl+B shortcut). The mobile sheet keeps its
-// own `openMobile` state.
-const keepOpen = () => {};
+const SIDEBAR_OPEN_KEY = 'crm.sidebar.open';
+
+function readSidebarOpen(): boolean {
+  try {
+    return window.localStorage.getItem(SIDEBAR_OPEN_KEY) !== 'false';
+  } catch {
+    return true;
+  }
+}
 
 /**
- * Hearth shell: 232px sidebar (width set by `ui/sidebar`) and an Ivory canvas
- * with no desktop header. Below 768px a sticky top bar opens the sidebar as a
- * sheet. Pages own their padding (`PageContainer`).
+ * Hearth shell: 200px sidebar (width set by `ui/sidebar`) and an Ivory canvas
+ * with no desktop header. On desktop the sidebar collapses off-canvas from the
+ * `SidebarToggle` in each page's title row (or Cmd/Ctrl+B); the choice is
+ * remembered in localStorage. Below 768px a sticky top bar opens the sidebar
+ * as a sheet. Pages own their padding (`PageContainer`).
  */
 export function Layout() {
+  const [open, setOpen] = React.useState(readSidebarOpen);
+
+  const handleOpenChange = React.useCallback((next: boolean) => {
+    setOpen(next);
+    try {
+      window.localStorage.setItem(SIDEBAR_OPEN_KEY, String(next));
+    } catch {
+      // Private mode / storage full: the choice just isn't remembered.
+    }
+  }, []);
+
   return (
-    <SidebarProvider open onOpenChange={keepOpen}>
+    <SidebarProvider open={open} onOpenChange={handleOpenChange}>
       <AppSidebar />
       <div className="flex min-w-0 flex-1 flex-col">
         <MobileTopBar />
