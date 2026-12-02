@@ -9,21 +9,26 @@ def move_to_contacts(apps, schema_editor):
     Customer = apps.get_model('customers', 'Customer')
     CustomerContact = apps.get_model('customers', 'CustomerContact')
     CustomerContact.objects.bulk_create(
-        CustomerContact(customer_id=pk, name=ALT_NAME, phone=phone)
+        CustomerContact(customer_id=pk, name=ALT_NAME, phone=phone.strip())
         for pk, phone in Customer.objects.exclude(secondary_phone='').values_list(
             'pk', 'secondary_phone'
         )
+        # Whitespace-only values carry no number: don't make blank contacts.
+        if phone.strip()
     )
 
 
 def move_back(apps, schema_editor):
     Customer = apps.get_model('customers', 'Customer')
     CustomerContact = apps.get_model('customers', 'CustomerContact')
-    for contact in CustomerContact.objects.filter(name=ALT_NAME, email='', role=''):
-        Customer.objects.filter(pk=contact.customer_id, secondary_phone='').update(
+    # Only the contact that goes back into the field is removed; any other
+    # "Telefone alternativo" contact of the same customer is kept.
+    for contact in CustomerContact.objects.filter(name=ALT_NAME, email='', role='').order_by('pk'):
+        restored = Customer.objects.filter(pk=contact.customer_id, secondary_phone='').update(
             secondary_phone=contact.phone
         )
-        contact.delete()
+        if restored:
+            contact.delete()
 
 
 class Migration(migrations.Migration):

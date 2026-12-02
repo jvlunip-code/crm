@@ -206,6 +206,11 @@ class CustomerContactEndpointTests(TestCase):
         self.assertEqual(self.client.delete(detail).status_code, 204)
         self.assertFalse(CustomerContact.objects.filter(pk=self.rui.pk).exists())
 
+    def test_legacy_contact_without_phone_or_email_can_change_role(self):
+        legacy = CustomerContact.objects.create(customer=self.customer, name='Legado')
+        r = self.client.patch(f'{self.url}{legacy.pk}/', {'role': 'Sócio'})
+        self.assertEqual(r.status_code, 200, r.content)
+
     def test_cannot_reach_another_customers_contact(self):
         theirs = CustomerContact.objects.get(customer=self.other)
         self.assertEqual(self.client.get(f'{self.url}{theirs.pk}/').status_code, 404)

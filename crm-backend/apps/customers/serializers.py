@@ -72,7 +72,10 @@ class CustomerContactSerializer(serializers.ModelSerializer):
     def validate(self, attrs):
         phone = attrs.get('phone', getattr(self.instance, 'phone', '')).strip()
         email = attrs.get('email', getattr(self.instance, 'email', '')).strip()
-        if not phone and not email:
+        # Required on create and whenever phone/email change; a PATCH that only
+        # touches the name or role still saves for legacy contacts without them.
+        touches_reach = self.instance is None or 'phone' in attrs or 'email' in attrs
+        if touches_reach and not phone and not email:
             raise serializers.ValidationError('Indique um telefone ou um email.')
         if 'phone' in attrs:
             attrs['phone'] = phone

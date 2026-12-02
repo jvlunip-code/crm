@@ -421,8 +421,13 @@ function ContactPeopleCard({ customerId, className }: { customerId: number; clas
             >
               <div className="flex items-start gap-2">
                 <div className="flex min-w-0 flex-1 flex-col">
-                  <span className="type-body font-medium break-words text-foreground">
-                    {contact.name}
+                  <span
+                    className={cn(
+                      'type-body font-medium break-words',
+                      contact.name ? 'text-foreground' : 'text-muted-foreground',
+                    )}
+                  >
+                    {contact.name || 'Sem nome'}
                   </span>
                   {contact.role && (
                     <span className="type-caption break-words text-muted-foreground">
@@ -436,7 +441,7 @@ function ContactPeopleCard({ customerId, className }: { customerId: number; clas
                       variant="ghost"
                       size="icon-xs"
                       className="-mr-1 shrink-0 text-muted-foreground"
-                      aria-label={`Ações para ${contact.name}`}
+                      aria-label={`Ações para ${contact.name || 'contacto sem nome'}`}
                     >
                       <MoreHorizontal />
                     </Button>
