@@ -10,6 +10,8 @@ import type {
   Tag,
   TagColor,
   User,
+  CustomerContact,
+  CustomerContactInput,
 } from '@/types';
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || '/api';
@@ -101,7 +103,6 @@ type BackendCustomer = {
   name: string;
   email: string;
   phone: string;
-  secondary_phone: string;
   company: string;
   nif: string | null;
   iban: string | null;
@@ -181,7 +182,7 @@ export type CustomersPage = {
 
 export type CustomerSuggestion = Pick<
   Customer,
-  'id' | 'name' | 'company' | 'nif' | 'email' | 'phone' | 'secondaryPhone' | 'status'
+  'id' | 'name' | 'company' | 'nif' | 'email' | 'phone' | 'status'
 >;
 
 export type CustomerSuggestions = {
@@ -445,6 +446,35 @@ export const customerAddressApi = {
     await fetchWithAuth(`/customers/${customerId}/address/`, {
       method: 'DELETE',
     });
+  },
+};
+
+// People who answer for a customer (unpaginated list).
+export const customerContactsApi = {
+  list: async (customerId: number): Promise<CustomerContact[]> => {
+    const response = await fetchWithAuth(`/customers/${customerId}/contacts/`);
+    return toFrontend<CustomerContact[]>(await response.json());
+  },
+  create: async (customerId: number, contact: CustomerContactInput): Promise<CustomerContact> => {
+    const response = await fetchWithAuth(`/customers/${customerId}/contacts/`, {
+      method: 'POST',
+      body: JSON.stringify(contact),
+    });
+    return toFrontend<CustomerContact>(await response.json());
+  },
+  update: async (
+    customerId: number,
+    id: number,
+    contact: Partial<CustomerContactInput>,
+  ): Promise<CustomerContact> => {
+    const response = await fetchWithAuth(`/customers/${customerId}/contacts/${id}/`, {
+      method: 'PATCH',
+      body: JSON.stringify(contact),
+    });
+    return toFrontend<CustomerContact>(await response.json());
+  },
+  delete: async (customerId: number, id: number): Promise<void> => {
+    await fetchWithAuth(`/customers/${customerId}/contacts/${id}/`, { method: 'DELETE' });
   },
 };
 

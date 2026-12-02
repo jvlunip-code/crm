@@ -70,7 +70,7 @@ export function CustomerNotesTab({
 
   if (isLoading) {
     return (
-      <div className="flex flex-col gap-3 px-6 py-5" aria-busy>
+      <div className="flex flex-col gap-3 px-4 py-4" aria-busy>
         {Array.from({ length: 3 }).map((_, i) => (
           <Skeleton key={i} className="h-16 w-full rounded-lg" />
         ))}
@@ -79,7 +79,7 @@ export function CustomerNotesTab({
   }
 
   return (
-    <div className="flex flex-col gap-3.5 px-6 pt-5 pb-6">
+    <div className="flex flex-col gap-3.5 px-4 pt-4 pb-4">
       <div className="flex flex-wrap items-center gap-2">
         <Badge tone="chip">Dados de demonstração</Badge>
         <span id={hintId} className="type-dense text-muted-foreground">

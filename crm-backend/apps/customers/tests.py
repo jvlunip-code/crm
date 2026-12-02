@@ -2,7 +2,7 @@ from django.contrib.auth import get_user_model
 from django.test import TestCase
 from rest_framework.test import APIClient
 
-from .models import Customer, CustomerAddress
+from .models import Customer, CustomerAddress, CustomerContact
 
 
 class CustomerSearchTests(TestCase):
@@ -109,7 +109,7 @@ class CustomerSuggestEndpointTests(TestCase):
         self.assertEqual(len(body['results']), 8)
         self.assertFalse(body['fuzzy'])
         self.assertEqual(
-            set(body['results'][0]), {'id', 'name', 'company', 'nif', 'email', 'phone', 'secondary_phone', 'status'}
+            set(body['results'][0]), {'id', 'name', 'company', 'nif', 'email', 'phone', 'status'}
         )
 
     def test_limit_is_clamped(self):
@@ -152,3 +152,65 @@ class CustomerStatusFilterTests(TestCase):
 
     def test_combines_with_search(self):
         self.assertEqual(self.names({'status': 'inactive', 'search': 'ana'}), [])
+
+
+class CustomerContactSearchTests(TestCase):
+    def test_finds_customer_by_a_contacts_phone(self):
+        acme = Customer.objects.create(name='Acme', company='', email='a@acme.pt', phone='+351 210 000 000')
+        Customer.objects.create(name='Outra', company='', email='o@o.pt', phone='+351 220 000 000')
+        CustomerContact.objects.create(customer=acme, name='Rui', phone='917 677 398')
+        self.assertEqual(list(Customer.objects.search('917677398')), [acme])
+        self.assertEqual(list(Customer.objects.search('917 677')), [acme])
+
+
+class CustomerContactEndpointTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.user = get_user_model().objects.create_user('staff', password='x')
+        cls.customer = Customer.objects.create(name='Acme', company='', email='a@acme.pt', phone='1')
+        cls.other = Customer.objects.create(name='Outra', company='', email='o@o.pt', phone='2')
+        cls.rui = CustomerContact.objects.create(customer=cls.customer, name='Rui', phone='917677398')
+        CustomerContact.objects.create(customer=cls.other, name='Noutro', phone='9')
+
+    def setUp(self):
+        self.client = APIClient()
+        self.client.force_authenticate(self.user)
+        self.url = f'/api/customers/{self.customer.pk}/contacts/'
+
+    def test_lists_only_this_customers_contacts(self):
+        body = self.client.get(self.url).json()
+        self.assertEqual([c['name'] for c in body], ['Rui'])
+        self.assertEqual(
+            set(body[0]), {'id', 'customer', 'name', 'role', 'phone', 'email', 'created_at'}
+        )
+
+    def test_unknown_customer_is_404(self):
+        self.assertEqual(self.client.get('/api/customers/999999/contacts/').status_code, 404)
+
+    def test_creates_with_phone_or_email(self):
+        r = self.client.post(self.url, {'name': '  Ana   Lopes ', 'role': 'Contabilista', 'email': 'ana@x.pt'})
+        self.assertEqual(r.status_code, 201, r.content)
+        self.assertEqual(r.json()['name'], 'Ana Lopes')
+        self.assertEqual(r.json()['customer'], self.customer.pk)
+
+    def test_requires_a_name_and_a_phone_or_email(self):
+        self.assertEqual(self.client.post(self.url, {'name': 'Sem contacto'}).status_code, 400)
+        self.assertEqual(self.client.post(self.url, {'name': ' ', 'phone': '9'}).status_code, 400)
+
+    def test_updates_and_deletes(self):
+        detail = f'{self.url}{self.rui.pk}/'
+        r = self.client.patch(detail, {'role': 'Gerente'})
+        self.assertEqual(r.status_code, 200, r.content)
+        self.assertEqual(r.json()['role'], 'Gerente')
+        self.assertEqual(self.client.patch(detail, {'phone': ''}).status_code, 400)
+        self.assertEqual(self.client.delete(detail).status_code, 204)
+        self.assertFalse(CustomerContact.objects.filter(pk=self.rui.pk).exists())
+
+    def test_legacy_contact_without_phone_or_email_can_change_role(self):
+        legacy = CustomerContact.objects.create(customer=self.customer, name='Legado')
+        r = self.client.patch(f'{self.url}{legacy.pk}/', {'role': 'Sócio'})
+        self.assertEqual(r.status_code, 200, r.content)
+
+    def test_cannot_reach_another_customers_contact(self):
+        theirs = CustomerContact.objects.get(customer=self.other)
+        self.assertEqual(self.client.get(f'{self.url}{theirs.pk}/').status_code, 404)

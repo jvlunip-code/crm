@@ -8,7 +8,7 @@ from django.contrib.postgres.search import (
     TrigramWordSimilarity,
 )
 from django.db import models
-from django.db.models import F, Func, Q, Value
+from django.db.models import Exists, F, Func, OuterRef, Q, Value
 from django.db.models.functions import Coalesce, Greatest, Lower
 from django.db.models.expressions import RawSQL
 
@@ -75,7 +75,8 @@ class CustomerQuerySet(models.QuerySet):
 
         1. Full-text prefix match on the stored search vectors (GIN indexed).
         2. Numeric input ("500 039 595", "921199660") also matches the NIF by
-           prefix and the main/secondary phone with separators removed.
+           prefix, and the main phone or any contact's phone with separators
+           removed.
         3. Only when nothing matches: trigram similarity on name/company, so
            a typo ("ribiero") still finds "Ribeiro". `fuzzy` is annotated on
            those rows.
@@ -93,22 +94,22 @@ class CustomerQuerySet(models.QuerySet):
 
         digits = re.sub(r'\D', '', query)
         if _NUMERIC_QUERY_RE.match(query) and len(digits) >= 3:
+            # Contacts' phones aren't in search_vector; matched by digits only.
+            contact_phone = CustomerContact.objects.filter(customer=OuterRef('pk')).annotate(
+                digits=Func(
+                    F('phone'), Value(r'\D'), Value(''), Value('g'), function='regexp_replace'
+                )
+            ).filter(digits__contains=digits)
             match |= (
                 Q(nif__startswith=digits)
                 | Q(phone_digits__contains=digits)
-                | Q(secondary_phone_digits__contains=digits)
+                | Q(Exists(contact_phone))
             )
 
         exact = (
             self.annotate(
                 phone_digits=Func(
                     F('phone'), Value(r'\D'), Value(''), Value('g'), function='regexp_replace'
-                ),
-                # Not in search_vector (changing that GeneratedField would
-                # rebuild the column); matched by digits only.
-                secondary_phone_digits=Func(
-                    F('secondary_phone'), Value(r'\D'), Value(''), Value('g'),
-                    function='regexp_replace',
                 ),
             )
             .filter(match)
@@ -176,8 +177,6 @@ class Customer(models.Model):
     name = models.CharField(max_length=255)
     email = models.EmailField()
     phone = models.CharField(max_length=50)
-    # Alternative contact number, same "+<dialcode><digits>" format as phone.
-    secondary_phone = models.CharField(max_length=50, blank=True, default='')
     company = models.CharField(max_length=255)
     nif = models.CharField(max_length=9, unique=True, null=True, blank=True)
     iban = models.CharField(max_length=255, null=True, blank=True)
@@ -229,7 +228,10 @@ class CustomerAddress(models.Model):
 
 
 class CustomerContact(models.Model):
-    """Secondary contact people for a customer (legacy `contactos` table)."""
+    """People who answer for a customer (manager, accountant…), each with a
+    name and a phone and/or email. The customer's own main phone stays on
+    `Customer.phone`. Seeded from the legacy `contactos` table; exposed at
+    /api/customers/{id}/contacts/."""
 
     customer = models.ForeignKey(
         Customer, on_delete=models.CASCADE, related_name='contacts'

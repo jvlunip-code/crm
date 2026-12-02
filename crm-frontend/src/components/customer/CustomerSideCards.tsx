@@ -1,26 +1,46 @@
 import * as React from 'react';
-import { Check, MapPin, Pencil, Plus, X } from 'lucide-react';
+import {
+  Check,
+  Mail,
+  MapPin,
+  MoreHorizontal,
+  Pencil,
+  Phone,
+  Plus,
+  UsersRound,
+  X,
+} from 'lucide-react';
 import { toast } from 'sonner';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { PhoneInput } from '@/components/ui/phone-input';
 import { Switch } from '@/components/ui/switch';
+import { ConfirmDeleteDialog } from '@/components/shared/ConfirmDeleteDialog';
 import { CopyButton } from '@/components/shared/CopyButton';
 import { EmptyState } from '@/components/shared/EmptyState';
 import { SectionCard } from '@/components/shared/SectionCard';
 import { TagChip } from '@/components/shared/TagChip';
 import { CustomerAddressDialog } from '@/components/customer/CustomerAddressDialog';
+import { CustomerContactDialog } from '@/components/customer/CustomerContactDialog';
 import { CustomerTagsPicker } from '@/components/customer/CustomerTagsPicker';
 import { DetailItem, DetailList } from '@/components/customer/DetailList';
+import { useCustomerContacts, useDeleteCustomerContact } from '@/hooks/use-customer-contacts';
 import { useUpdateCustomer } from '@/hooks/use-customers';
+import { useDeleteTarget } from '@/hooks/use-delete-target';
 import { cn, formatNif, getStatusLabel } from '@/lib/utils';
-import type { Customer, CustomerAddress } from '@/types';
+import type { Customer, CustomerAddress, CustomerContact } from '@/types';
 
-type EditableField =
-  'email' | 'phone' | 'secondaryPhone' | 'company' | 'nif' | 'iban' | 'decisor' | 'segment';
+type EditableField = 'email' | 'phone' | 'company' | 'nif' | 'iban' | 'decisor' | 'segment';
 
-const PHONE_FIELDS: EditableField[] = ['phone', 'secondaryPhone'];
+const PHONE_FIELDS: EditableField[] = ['phone'];
 const CODE_FIELDS: EditableField[] = ['nif', 'iban'];
 
 /**
@@ -49,14 +69,24 @@ const empty = <span className="text-muted-foreground">—</span>;
  * The customer detail side column (template `UserDetail` › aside): Contacto,
  * Morada, Empresa and Etiquetas cards. Fields keep inline editing (hover or
  * focus shows the pencil; always visible on touch) and copy buttons.
+ * `variant="panel"` drops the card chrome for the customer page's floating
+ * aside: flat sections separated by hairlines.
  */
 export function CustomerSideCards({
   customer,
   address,
+  variant = 'cards',
 }: {
   customer: Customer;
   address?: CustomerAddress | null;
+  variant?: 'cards' | 'panel';
 }) {
+  // The aside is narrow: one field per row there (NIF, then Decisor…).
+  const detailColumns = variant === 'panel' ? 1 : 2;
+  const cardClass =
+    variant === 'panel'
+      ? 'rounded-none border-0 border-t border-border bg-transparent px-4 pt-5 pb-1'
+      : undefined;
   const [addressDialogOpen, setAddressDialogOpen] = React.useState(false);
   const [editingField, setEditingField] = React.useState<EditableField | null>(null);
   const [editValue, setEditValue] = React.useState('');
@@ -212,7 +242,7 @@ export function CustomerSideCards({
 
   return (
     <>
-      <SectionCard size="side" title="Contacto">
+      <SectionCard className={cardClass} size="side" title="Contacto">
         <DetailList>
           {renderEditable(
             'email',
@@ -232,19 +262,15 @@ export function CustomerSideCards({
           {renderEditable('phone', 'Telefone', phoneLink(customer.phone), {
             copyValue: customer.phone,
           })}
-          {renderEditable(
-            'secondaryPhone',
-            'Telefone alternativo',
-            phoneLink(customer.secondaryPhone),
-            { copyValue: customer.secondaryPhone },
-          )}
         </DetailList>
       </SectionCard>
 
+      <ContactPeopleCard customerId={customer.id} className={cn(SIDE_HEAD, cardClass)} />
+
       <SectionCard
+        className={cn(SIDE_HEAD, cardClass)}
         size="side"
         title="Morada"
-        className={SIDE_HEAD}
         action={
           <Button
             variant="ghost"
@@ -265,7 +291,7 @@ export function CustomerSideCards({
               </p>
               <CopyButton value={formatFullAddress(address)} label="Morada" />
             </div>
-            <DetailList columns={2}>
+            <DetailList columns={detailColumns}>
               <DetailItem label="Código postal">
                 {address.postalCode ? (
                   <span className="tabular-nums">{address.postalCode}</span>
@@ -283,8 +309,8 @@ export function CustomerSideCards({
         )}
       </SectionCard>
 
-      <SectionCard size="side" title="Empresa">
-        <DetailList columns={2}>
+      <SectionCard className={cardClass} size="side" title="Empresa">
+        <DetailList columns={detailColumns}>
           {renderEditable(
             'company',
             'Empresa',
@@ -332,7 +358,7 @@ export function CustomerSideCards({
         </DetailList>
       </SectionCard>
 
-      <SectionCard size="side" title="Etiquetas">
+      <SectionCard className={cardClass} size="side" title="Etiquetas">
         <div className="flex flex-wrap items-center gap-2">
           {customer.tags.map((tag) => (
             <TagChip key={tag.id} tag={tag} />
@@ -348,5 +374,141 @@ export function CustomerSideCards({
         onOpenChange={setAddressDialogOpen}
       />
     </>
+  );
+}
+
+/**
+ * "Pessoas de contacto": the people who answer for the customer (manager,
+ * accountant…), each with a role, a phone and/or an email. Add / edit in a
+ * dialog, delete with confirmation.
+ */
+function ContactPeopleCard({ customerId, className }: { customerId: number; className?: string }) {
+  const { data: contacts, isLoading } = useCustomerContacts(customerId);
+  const deleteContact = useDeleteCustomerContact(customerId);
+  const [dialogOpen, setDialogOpen] = React.useState(false);
+  const [editing, setEditing] = React.useState<CustomerContact | null>(null);
+  const pendingDelete = useDeleteTarget<CustomerContact>();
+
+  const openDialog = (contact: CustomerContact | null) => {
+    setEditing(contact);
+    setDialogOpen(true);
+  };
+
+  return (
+    <SectionCard
+      className={className}
+      size="side"
+      title="Pessoas de contacto"
+      action={
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          className="-mr-2 -my-1"
+          onClick={() => openDialog(null)}
+          aria-label="Adicionar contacto"
+          title="Adicionar contacto"
+        >
+          <Plus aria-hidden />
+        </Button>
+      }
+    >
+      {isLoading ? null : contacts && contacts.length > 0 ? (
+        <ul className="flex flex-col">
+          {contacts.map((contact) => (
+            <li
+              key={contact.id}
+              className="flex flex-col gap-1 border-t border-border py-3 first:border-t-0 first:pt-0 last:pb-0"
+            >
+              <div className="flex items-start gap-2">
+                <div className="flex min-w-0 flex-1 flex-col">
+                  <span
+                    className={cn(
+                      'type-body font-medium break-words',
+                      contact.name ? 'text-foreground' : 'text-muted-foreground',
+                    )}
+                  >
+                    {contact.name || 'Sem nome'}
+                  </span>
+                  {contact.role && (
+                    <span className="type-caption break-words text-muted-foreground">
+                      {contact.role}
+                    </span>
+                  )}
+                </div>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button
+                      variant="ghost"
+                      size="icon-xs"
+                      className="-mr-1 shrink-0 text-muted-foreground"
+                      aria-label={`Ações para ${contact.name || 'contacto sem nome'}`}
+                    >
+                      <MoreHorizontal />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="w-36">
+                    <DropdownMenuItem onClick={() => openDialog(contact)}>Editar</DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem
+                      variant="destructive"
+                      onSelect={() => pendingDelete.request(contact)}
+                    >
+                      Eliminar
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </div>
+              {contact.phone && (
+                <div className="flex min-w-0 items-center gap-1.5 type-body">
+                  <Phone aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
+                  <a href={`tel:${contact.phone}`} className="tabular-nums hover:underline">
+                    {contact.phone}
+                  </a>
+                  <CopyButton value={contact.phone} label={`Telefone de ${contact.name}`} />
+                </div>
+              )}
+              {contact.email && (
+                <div className="flex min-w-0 items-center gap-1.5 type-body">
+                  <Mail aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
+                  <a
+                    href={`mailto:${contact.email}`}
+                    className="min-w-0 truncate text-link transition-colors hover:text-link-hover"
+                  >
+                    {contact.email}
+                  </a>
+                  <CopyButton value={contact.email} label={`Email de ${contact.name}`} />
+                </div>
+              )}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <EmptyState
+          size="sm"
+          icon={<UsersRound />}
+          title="Sem pessoas de contacto"
+          className="py-4"
+        />
+      )}
+
+      <CustomerContactDialog
+        customerId={customerId}
+        contact={editing}
+        open={dialogOpen}
+        onOpenChange={setDialogOpen}
+      />
+      <ConfirmDeleteDialog
+        open={pendingDelete.open}
+        onOpenChange={pendingDelete.setOpen}
+        title={`Eliminar ${pendingDelete.target?.name ?? 'contacto'}?`}
+        description="O contacto será eliminado permanentemente. O telefone principal do cliente não é afetado."
+        confirmLabel="Eliminar contacto"
+        onConfirm={async () => {
+          if (!pendingDelete.target) return;
+          await deleteContact.mutateAsync(pendingDelete.target.id);
+          toast.success('Contacto eliminado');
+        }}
+      />
+    </SectionCard>
   );
 }

@@ -57,7 +57,7 @@ Hooks in `hooks/` abstract this — some call the real API, others call mock dat
 
 ### Styling
 
-- **Design system: `DESIGN.md`** ("Hearth", 2026-11) — rules; values and contrast in `docs/design/2026-11-hearth/tokens.json`, decisions and component map in `docs/design/2026-11-hearth/PLAN.md`. Tokens in `src/index.css`; Public Sans Variable (UI) + Source Serif 4 Variable (titles, big numbers) + Geist Mono Variable (codes only: NIF, IBAN, acesso, Nº serviço); `type-*` text utilities, no arbitrary `text-[…]`; radii 4/8/10/12/16 (cards `rounded-xl`); 0.5px hairlines via `--default-border-width`; focus = 2px blue outline
+- **Design system: `DESIGN.md`** ("Hearth", 2026-11) — rules; values and contrast in `docs/design/2026-11-hearth/tokens.json`, decisions and component map in `docs/design/2026-11-hearth/PLAN.md`. Tokens in `src/index.css`; Public Sans Variable (UI text) + Inter Variable (titles, big numbers; Intercom scale) + Geist Mono Variable (codes only: NIF, IBAN, acesso, Nº serviço); `type-*` text utilities, no arbitrary `text-[…]`; radii 4/6/8/12/16 (Intercom scale; panels and cards `rounded-xl`); floating-panel shell (`PageContainer` with `header`, `aside`, `asideEnd`); 0.5px hairlines via `--default-border-width`; focus = 2px blue outline
 - Tailwind CSS 4 via `@tailwindcss/vite` (no `tailwind.config.js`); `tw-animate-css` + `shadcn/tailwind.css`
 - Light only (`color-scheme: light`): dark mode is not supported, don't add `dark:` utilities
 - Status colour comes from a tone (`StatusBadge` + `lib/status.ts`), never raw Tailwind palette classes

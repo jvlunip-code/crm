@@ -177,22 +177,24 @@ export function CustomersPage() {
         : 'Ainda não há clientes.';
 
   return (
-    <PageContainer>
-      <PageHeader
-        title="Clientes"
-        description={
-          totals
-            ? `${plural(totals.total, 'cliente', 'clientes')} · ${plural(totals.active, 'ativo', 'ativos')}`
-            : undefined
-        }
-        actions={
-          <Button onClick={handleCreate}>
-            <Plus aria-hidden />
-            Novo cliente
-          </Button>
-        }
-      />
-
+    <PageContainer
+      header={
+        <PageHeader
+          title="Clientes"
+          description={
+            totals
+              ? `${plural(totals.total, 'cliente', 'clientes')} · ${plural(totals.active, 'ativo', 'ativos')}`
+              : undefined
+          }
+          actions={
+            <Button onClick={handleCreate}>
+              <Plus aria-hidden />
+              Novo cliente
+            </Button>
+          }
+        />
+      }
+    >
       <ListTabs
         value={estado}
         onValueChange={handleEstadoChange}
@@ -276,7 +278,7 @@ export function CustomersPage() {
                 }
               />
             ) : !customers ? (
-              <div className="flex flex-col gap-4 p-6" aria-busy>
+              <div className="flex flex-col gap-4 p-4" aria-busy>
                 {Array.from({ length: 6 }).map((_, i) => (
                   <div key={i} className="flex items-center gap-3">
                     <Skeleton className="size-9 shrink-0 rounded-full" />
@@ -428,7 +430,7 @@ function CustomerRow({
         )}
       </TableCell>
       <TableCell>
-        <StatusBadge tone={getStatusTone(customer.status)}>
+        <StatusBadge variant="dot" tone={getStatusTone(customer.status)}>
           {getStatusLabel(customer.status)}
         </StatusBadge>
       </TableCell>

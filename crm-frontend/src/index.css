@@ -2,7 +2,7 @@
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';
 @import '@fontsource-variable/public-sans';
-@import '@fontsource-variable/source-serif-4/opsz.css';
+@import '@fontsource-variable/inter/opsz.css';
 @import '@fontsource-variable/geist-mono';
 
 /* ──────────────────────────────────────────────────────────────────────────
@@ -18,8 +18,8 @@
    3. Component decisions live in the components (cva variants), never as new
       colours here.
 
-   Fonts: Public Sans (UI), Source Serif 4 (display, optical sizing on),
-   Geist Mono (codes only). All OFL, self-hosted via @fontsource-variable.
+   Fonts: Public Sans (UI text), Inter (titles and figures, Intercom scale,
+   optical sizing on), Geist Mono (codes only). All OFL, self-hosted via @fontsource-variable.
    Light only: there is no dark mode.
    ────────────────────────────────────────────────────────────────────────── */
 
@@ -166,8 +166,7 @@
 @theme inline {
   --font-sans:
     'Public Sans Variable', system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-  --font-serif: 'Source Serif 4 Variable', Georgia, 'Times New Roman', Times, serif;
-  --font-heading: 'Source Serif 4 Variable', Georgia, 'Times New Roman', Times, serif;
+  --font-heading: 'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: 'Geist Mono Variable', 'SF Mono', Monaco, 'Courier New', monospace;
 
   --color-background: var(--background);
@@ -261,8 +260,8 @@
      16 cards, dialogs · full for pills, avatars, dots. Nothing rounds past 16
      except `rounded-full`. */
   --radius-xs: 4px;
-  --radius-sm: 8px;
-  --radius-md: 10px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
   --radius-lg: 12px;
   --radius-xl: 16px;
   --radius-2xl: 16px;
@@ -275,8 +274,13 @@
 
   /* Elevation: none on cards, tables, sidebar (border only).
      1 = menus, popovers, toasts; 2 = dialogs, sheets (over the overlay). */
-  --shadow-1: 0 1px 2px rgb(20 20 19 / 0.04), 0 4px 12px rgb(20 20 19 / 0.08);
-  --shadow-2: 0 2px 6px rgb(20 20 19 / 0.06), 0 16px 40px rgb(20 20 19 / 0.14);
+  --shadow-1: 0 1px 6px rgb(9 14 21 / 0.06), 0 2px 32px rgb(9 14 21 / 0.16);
+  --shadow-2: 0 5px 40px rgb(9 14 21 / 0.16);
+  --shadow-raised: 0 4px 8px rgb(20 20 19 / 0.15);
+  /* Floating shell: panel = hairline ring + soft lift (main panel on the
+     canvas); soft = lift only (secondary sidebar, active nav pill). */
+  --shadow-panel: 0 0 0 1px var(--border-subtle), 0 1px 4px rgb(20 20 19 / 0.15);
+  --shadow-soft: 0 1px 4px rgb(20 20 19 / 0.15);
 
   /* Motion: colour/border transitions only */
   --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
@@ -287,80 +291,88 @@
 /* ── Type ramp ──────────────────────────────────────────────────────────────
    One fixed ramp (DESIGN.md › Typography). Letter-spacing is always 0.
    Single-property utilities (font-medium, text-…) still override these when
-   composed, which is intended. Serif = what you read first; sans = what you
-   work with. */
+   composed, which is intended. Inter (600) = what you read first; Public
+   Sans = what you work with. */
 
-/* serif */
+/* titles and figures: Inter (Intercom scale) */
 @utility type-display {
+  /* page title: 600 20/32 */
   font-family: var(--font-heading);
   font-optical-sizing: auto;
-  font-size: 34px;
-  line-height: 40px;
-  font-weight: 400;
+  font-size: 20px;
+  line-height: 32px;
+  font-weight: 600;
   letter-spacing: 0;
-  @media (width < 40rem) {
-    font-size: 28px;
-    line-height: 34px;
-  }
 }
 @utility type-page-title {
   /* alias of type-display */
   font-family: var(--font-heading);
   font-optical-sizing: auto;
-  font-size: 34px;
-  line-height: 40px;
-  font-weight: 400;
+  font-size: 20px;
+  line-height: 32px;
+  font-weight: 600;
   letter-spacing: 0;
-  @media (width < 40rem) {
-    font-size: 28px;
-    line-height: 34px;
-  }
 }
 @utility type-metric {
-  font-family: var(--font-heading);
-  font-optical-sizing: auto;
-  font-size: 34px;
-  line-height: 38px;
-  font-weight: 400;
-  letter-spacing: 0;
-  font-variant-numeric: lining-nums tabular-nums;
-}
-@utility type-title {
+  /* KPI figure */
   font-family: var(--font-heading);
   font-optical-sizing: auto;
   font-size: 28px;
   line-height: 34px;
-  font-weight: 400;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+@utility type-title {
+  /* panel title: 600 20/24 */
+  font-family: var(--font-heading);
+  font-optical-sizing: auto;
+  font-size: 20px;
+  line-height: 24px;
+  font-weight: 600;
   letter-spacing: 0;
   font-variant-numeric: lining-nums tabular-nums;
 }
 @utility type-figure {
   font-family: var(--font-heading);
   font-optical-sizing: auto;
-  font-size: 24px;
-  line-height: 30px;
-  font-weight: 400;
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 600;
   letter-spacing: 0;
   font-variant-numeric: lining-nums tabular-nums;
 }
 @utility type-heading {
+  /* section title: 600 16/24 */
   font-family: var(--font-heading);
   font-optical-sizing: auto;
-  font-size: 22px;
-  line-height: 28px;
-  font-weight: 500;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
   letter-spacing: 0;
 }
 @utility type-heading-sm {
+  /* side-card / small section title: 600 16/24 */
   font-family: var(--font-heading);
   font-optical-sizing: auto;
-  font-size: 20px;
-  line-height: 26px;
-  font-weight: 500;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
   letter-spacing: 0;
 }
-
-/* sans */
+/* data table (Intercom): cells 13/20, column headers 13/20 600 */
+@utility type-table {
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+@utility type-table-head {
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
 @utility type-lead {
   font-size: 15px;
   line-height: 22px;
@@ -438,6 +450,55 @@
   line-height: 16px;
   font-weight: 500;
   letter-spacing: 0;
+}
+
+/* ── Panel scrollbars ────────────────────────────────────────────────────────
+   Floating panels scroll inside rounded corners: thin bar, no track, a
+   rounded hairline-tone thumb. `scrollbar-panel-quiet` hides the thumb until
+   the panel is hovered or focused (secondary sidebar). Standard properties
+   for Chrome/Firefox/Safari 18.2+; the ::-webkit-scrollbar rules are the
+   fallback for older Safari (Chrome ignores them once scrollbar-color is set). */
+@utility scrollbar-panel {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+  &::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  &::-webkit-scrollbar-thumb {
+    border: 3px solid transparent;
+    border-radius: 9999px;
+    background-color: var(--border-strong);
+    background-clip: padding-box;
+  }
+}
+@utility scrollbar-panel-quiet {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+  transition: scrollbar-color 150ms var(--ease-standard);
+  &:hover,
+  &:focus-within {
+    scrollbar-color: var(--border-strong) transparent;
+  }
+  &::-webkit-scrollbar {
+    width: 10px;
+  }
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  &::-webkit-scrollbar-thumb {
+    border: 3px solid transparent;
+    border-radius: 9999px;
+    background-color: transparent;
+    background-clip: padding-box;
+  }
+  &:hover::-webkit-scrollbar-thumb,
+  &:focus-within::-webkit-scrollbar-thumb {
+    background-color: var(--border-strong);
+  }
 }
 
 @layer base {

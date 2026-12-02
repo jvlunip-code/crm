@@ -42,8 +42,8 @@ const formatMoney = (valor: number, moeda: string) =>
 
 /**
  * Services table inside the detail page's records card. Keeps every column
- * (PLAN decision 14) and scrolls sideways inside the card; parents expand to
- * show their sub-services.
+ * (PLAN decision 14) and scrolls sideways inside the card with the Acesso
+ * column pinned; parents expand to show their sub-services.
  */
 export function CustomerServicesTab({
   customerId,
@@ -80,7 +80,7 @@ export function CustomerServicesTab({
 
   if (isLoading) {
     return (
-      <div className="flex flex-col gap-3 px-6 py-5" aria-busy>
+      <div className="flex flex-col gap-3 px-4 py-4" aria-busy>
         {Array.from({ length: 4 }).map((_, i) => (
           <Skeleton key={i} className="h-6 w-full" />
         ))}
@@ -119,8 +119,10 @@ export function CustomerServicesTab({
 
     return (
       <React.Fragment key={service.id}>
-        <TableRow className={cn(isChild && 'bg-background/60')}>
-          <TableCell className="font-medium">
+        {/* Sub-service rows tint their cells (opaque, so the pinned Acesso
+            cell matches the rest of the row). */}
+        <TableRow className={cn(isChild && '[&>td]:bg-background')}>
+          <TableCell sticky className="font-medium">
             <div className={cn('flex items-center gap-1.5', isChild && 'pl-8')}>
               {!isChild && hasChildren ? (
                 <Button
@@ -174,7 +176,11 @@ export function CustomerServicesTab({
               <span className={cn(!service.dataFim && 'text-foreground-tertiary')}>
                 {formatServiceDate(service.dataFim)}
               </span>
-              {urgency?.urgent && <StatusBadge tone={urgency.tone}>{urgency.label}</StatusBadge>}
+              {urgency?.urgent && (
+                <StatusBadge variant="dot" tone={urgency.tone}>
+                  {urgency.label}
+                </StatusBadge>
+              )}
             </div>
           </TableCell>
           <TableCell className="w-12 text-right">
@@ -222,7 +228,7 @@ export function CustomerServicesTab({
         <Table inset>
           <TableHeader>
             <TableRow>
-              <TableHead>Acesso (ID)</TableHead>
+              <TableHead sticky>Acesso (ID)</TableHead>
               <TableHead>Tarifário</TableHead>
               <TableHead>Operadora</TableHead>
               <TableHead className="text-right">Valor</TableHead>

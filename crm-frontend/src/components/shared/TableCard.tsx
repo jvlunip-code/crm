@@ -37,14 +37,14 @@ export function TableCard({
       aria-labelledby={title ? titleId : undefined}
       className={cn(
         'flex min-w-0 flex-col overflow-hidden rounded-xl border border-border bg-card text-card-foreground',
-        hasHead && 'gap-4 pt-6',
+        hasHead && 'gap-3 pt-4',
         hasHead && !footer && 'pb-2',
         className,
       )}
       {...props}
     >
       {hasHead && (
-        <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2 px-6">
+        <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2 px-4">
           <div className="flex min-w-0 flex-1 basis-48 flex-col gap-1">
             {title && (
               <h2 id={titleId} className="type-heading text-foreground">
@@ -58,7 +58,7 @@ export function TableCard({
       )}
       <div
         data-slot="table-card-body"
-        className={cn('min-w-0 overflow-x-auto', ivoryHead && '[&_thead]:bg-background')}
+        className={cn('min-w-0 scrollbar-panel overflow-x-auto', ivoryHead && '[&_thead]:bg-background')}
       >
         {children}
       </div>
