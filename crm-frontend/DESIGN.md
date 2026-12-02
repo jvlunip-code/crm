@@ -219,7 +219,7 @@ code.
 
 ## Shell
 
-- **Sidebar** 232px on `#F5F4ED`, hairline right border, padding 20/12,
+- **Sidebar** 200px on `#F5F4ED`, hairline right border, padding 20/12,
   sections 24 apart. Brand row: 28px clay mark (r8) + "JVL" serif 22/500 +
   the notifications bell (36px ghost). Group label "Área de trabalho" 12px.
   Items 40px, r8, 18px icons, `#3D3D3A`; hover sidebar-hover; active
@@ -227,7 +227,10 @@ code.
   pill with hairline on "Notificações". User card at the bottom: white, r12,
   hairline, 32px avatar, name + email, opens the account menu.
 - **No top header on desktop.** Detail pages put a breadcrumb inside the
-  page. Below 768px: a sticky 56px top bar (menu trigger, mark + "JVL",
+  page. The sidebar collapses off-canvas from a 36px ghost toggle
+  (`PanelLeftClose` / `PanelLeftOpen`, tooltip with ⌘B) that leads the page
+  title row (`PageHeader`) or the breadcrumb row (`PageBreadcrumb`); the
+  choice is remembered in localStorage (`crm.sidebar.open`). Below 768px: a sticky 56px top bar (menu trigger, mark + "JVL",
   bell) and the sidebar as a sheet.
 - **Page header:** optional 13px eyebrow (e.g. the date), serif `<h1>`,
   optional 15px subline, actions on the right (wrap below on narrow screens).

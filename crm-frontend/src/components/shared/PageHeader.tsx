@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { SidebarToggle } from '@/components/layout/SidebarToggle';
 import { cn } from '@/lib/utils';
 
 /**
@@ -37,9 +38,14 @@ export function PageHeader({
       className={cn('flex flex-wrap items-end justify-between gap-4', className)}
       {...props}
     >
-      <div className="flex min-w-0 grow basis-72 flex-col gap-1.5">
-        {eyebrow && <p className="type-dense text-muted-foreground">{eyebrow}</p>}
-        <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1">
+      {/* Two columns from 768px: the sidebar toggle beside the title line, and
+          the eyebrow / title / description stacked in the second column so
+          they stay left-aligned with each other. Below 768px the toggle is
+          hidden (the mobile top bar has the menu) and column 1 collapses. */}
+      <div className="grid min-w-0 grow basis-72 grid-cols-[auto_minmax(0,1fr)] gap-y-1.5 md:gap-x-3">
+        {eyebrow && <p className="col-start-2 type-dense text-muted-foreground">{eyebrow}</p>}
+        <SidebarToggle className="col-start-1 mt-0.5 self-start" />
+        <div className="col-start-2 flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1">
           <h1 className="min-w-0 type-display break-words text-foreground">{title}</h1>
           {identifier && (
             <span className="type-body text-muted-foreground tabular-nums">{identifier}</span>
@@ -47,9 +53,11 @@ export function PageHeader({
           {meta && <div className="flex flex-wrap items-center gap-1.5">{meta}</div>}
         </div>
         {description && (
-          <p className="max-w-[64ch] type-lead text-muted-foreground">{description}</p>
+          <p className="col-start-2 max-w-[64ch] type-lead text-muted-foreground">
+            {description}
+          </p>
         )}
-        {children}
+        {children && <div className="col-start-2 flex min-w-0 flex-col gap-1.5">{children}</div>}
       </div>
       {actions && <div className="flex max-w-full min-w-0 flex-wrap items-center gap-2">{actions}</div>}
     </header>

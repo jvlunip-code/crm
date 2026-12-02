@@ -1,9 +1,19 @@
 import * as React from 'react';
-import { Mail, Pencil, Phone, Plus } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { toast } from 'sonner';
+import { Mail, MoreHorizontal, Pencil, Phone, Plus, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { ConfirmDeleteDialog } from '@/components/shared/ConfirmDeleteDialog';
 import { InitialsAvatar } from '@/components/shared/InitialsAvatar';
 import { StatusBadge } from '@/components/shared/StatusBadge';
 import { CustomerDialog } from '@/components/customer/CustomerDialog';
+import { useDeleteCustomer } from '@/hooks/use-customers';
 import { getStatusTone } from '@/lib/status';
 import { formatNif, getStatusLabel } from '@/lib/utils';
 import type { Customer } from '@/types';
@@ -17,11 +27,22 @@ interface CustomerHeaderProps {
 /**
  * Profile card at the top of the customer page (template `UserDetail` ›
  * Profile): 72px initials, the serif `<h1>` with the status pill, a
- * "empresa · NIF" line, and the contact / edit / new-service actions.
+ * "empresa · NIF" line, and the contact / edit / new-service actions. The
+ * "Mais ações" menu holds the delete, which confirms and then returns to the
+ * customers list.
  */
 export function CustomerHeader({ customer, onNewService }: CustomerHeaderProps) {
   const [editOpen, setEditOpen] = React.useState(false);
+  const [deleteOpen, setDeleteOpen] = React.useState(false);
   const titleId = React.useId();
+  const navigate = useNavigate();
+  const deleteCustomer = useDeleteCustomer();
+
+  const confirmDelete = async () => {
+    await deleteCustomer.mutateAsync(customer.id);
+    toast.success('Cliente eliminado');
+    navigate('/customers', { replace: true });
+  };
 
   const subline = [
     customer.company ? <span key="company">{customer.company}</span> : null,
@@ -87,6 +108,19 @@ export function CustomerHeader({ customer, onNewService }: CustomerHeaderProps) 
         >
           <Pencil aria-hidden />
         </Button>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="outline" size="icon" aria-label="Mais ações" title="Mais ações">
+              <MoreHorizontal aria-hidden />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-44">
+            <DropdownMenuItem variant="destructive" onSelect={() => setDeleteOpen(true)}>
+              <Trash2 aria-hidden />
+              Eliminar cliente
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
         <Button onClick={onNewService}>
           <Plus aria-hidden />
           Novo serviço
@@ -94,6 +128,14 @@ export function CustomerHeader({ customer, onNewService }: CustomerHeaderProps) 
       </div>
 
       <CustomerDialog customer={customer} open={editOpen} onOpenChange={setEditOpen} />
+      <ConfirmDeleteDialog
+        open={deleteOpen}
+        onOpenChange={setDeleteOpen}
+        title={`Eliminar ${customer.name}?`}
+        description="O cliente e todos os seus serviços, documentos, contactos e morada serão eliminados permanentemente. Esta ação não pode ser anulada."
+        confirmLabel="Eliminar cliente"
+        onConfirm={confirmDelete}
+      />
     </section>
   );
 }

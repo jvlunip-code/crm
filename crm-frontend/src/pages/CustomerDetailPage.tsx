@@ -7,6 +7,7 @@ import { EmptyState } from '@/components/shared/EmptyState';
 import { ListTabs, type ListTab } from '@/components/shared/ListTabs';
 import { PageBreadcrumb } from '@/components/shared/PageBreadcrumb';
 import { PageContainer } from '@/components/shared/PageContainer';
+import { SidebarToggle } from '@/components/layout/SidebarToggle';
 import { useCustomer } from '@/hooks/use-customers';
 import { useCustomerServices } from '@/hooks/use-customer-services';
 import { useCustomerNotes } from '@/hooks/use-customer-notes';
@@ -72,7 +73,10 @@ export function CustomerDetailPage() {
   if (customerLoading) {
     return (
       <PageContainer aria-busy>
-        <Skeleton className="h-5 w-48" />
+        <div className="flex items-center gap-3">
+          <SidebarToggle />
+          <Skeleton className="h-5 w-48" />
+        </div>
         <Skeleton className="h-30 w-full rounded-xl" />
         <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,12.5rem),1fr))] gap-4">
           {Array.from({ length: 4 }).map((_, i) => (

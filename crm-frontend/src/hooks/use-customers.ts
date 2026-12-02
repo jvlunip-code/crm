@@ -73,8 +73,15 @@ export function useDeleteCustomer() {
 
   return useMutation({
     mutationFn: customersApi.delete,
-    onSuccess: () => {
+    onSuccess: (_data, id) => {
+      // Drop the deleted record first so the invalidation below doesn't refetch
+      // it (a 404) while its detail page is still mounted.
+      queryClient.removeQueries({ queryKey: ['customers', id], exact: true });
+      queryClient.removeQueries({ queryKey: ['customer-services', id] });
+      queryClient.removeQueries({ queryKey: ['customer-documents', id] });
       queryClient.invalidateQueries({ queryKey: ['customers'] });
+      // Its services cascade away: the cross-customer list and the summary.
+      queryClient.invalidateQueries({ queryKey: ['services'] });
       // Customer totals and Ativos/Inativos counts (header, list tabs, dashboard).
       queryClient.invalidateQueries({ queryKey: ['dashboard-summary'] });
     },
