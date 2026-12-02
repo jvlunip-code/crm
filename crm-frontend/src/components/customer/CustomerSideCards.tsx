@@ -61,6 +61,8 @@ export function CustomerSideCards({
   address?: CustomerAddress | null;
   variant?: 'cards' | 'panel';
 }) {
+  // The aside is narrow: one field per row there (NIF, then Decisor…).
+  const detailColumns = variant === 'panel' ? 1 : 2;
   const cardClass =
     variant === 'panel'
       ? 'rounded-none border-0 border-t border-border bg-transparent px-4 pt-5 pb-1'
@@ -273,7 +275,7 @@ export function CustomerSideCards({
               </p>
               <CopyButton value={formatFullAddress(address)} label="Morada" />
             </div>
-            <DetailList columns={2}>
+            <DetailList columns={detailColumns}>
               <DetailItem label="Código postal">
                 {address.postalCode ? (
                   <span className="tabular-nums">{address.postalCode}</span>
@@ -292,7 +294,7 @@ export function CustomerSideCards({
       </SectionCard>
 
       <SectionCard className={cardClass} size="side" title="Empresa">
-        <DetailList columns={2}>
+        <DetailList columns={detailColumns}>
           {renderEditable(
             'company',
             'Empresa',

@@ -48,7 +48,7 @@ function Table({
       ref={setScroller}
       data-slot="table-container"
       {...(overflows && { tabIndex: 0, role: 'region', 'aria-label': scrollLabel })}
-      className="relative w-full overflow-x-auto focus-visible:-outline-offset-2"
+      className="relative w-full scrollbar-panel overflow-x-auto focus-visible:-outline-offset-2"
     >
       <table
         data-slot="table"

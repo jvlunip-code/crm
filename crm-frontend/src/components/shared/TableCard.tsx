@@ -58,7 +58,7 @@ export function TableCard({
       )}
       <div
         data-slot="table-card-body"
-        className={cn('min-w-0 overflow-x-auto', ivoryHead && '[&_thead]:bg-background')}
+        className={cn('min-w-0 scrollbar-panel overflow-x-auto', ivoryHead && '[&_thead]:bg-background')}
       >
         {children}
       </div>

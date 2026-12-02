@@ -5,11 +5,11 @@ import { cn } from '@/lib/utils';
 /**
  * The page's floating panel(s) (Intercom-structure shell on Hearth colours).
  *
- * From 768px: an optional `aside` panel (280px, soft lift, its own scroll)
- * and the main panel (r16, hairline ring + soft lift, its own scroll) sit
- * side by side on the canvas, 8px apart. `header` (a `PageHeader` bar)
- * sticks to the top of the main panel; `children` go in a padded,
- * left-aligned 1200px column whose sections sit 24px apart.
+ * From 768px: an optional `aside` panel (280px) and the main panel sit side
+ * by side on the canvas, 8px apart: both r16 with a hairline ring + soft
+ * lift and their own thin scrollbar (the aside's shows on hover). `header`
+ * (a `PageHeader` bar) sticks to the top of the main panel; `children` go
+ * in a padded, left-aligned 1200px column whose sections sit 24px apart.
  *
  * Below 768px there is no panel chrome: the aside stacks below the content
  * and the document scrolls as before.
@@ -32,14 +32,14 @@ export function PageContainer({
       {aside && (
         <aside
           aria-label={asideLabel}
-          className="order-last border-t border-border md:order-none md:w-70 md:shrink-0 md:overflow-y-auto md:rounded-xl md:border-0 md:bg-background md:shadow-soft"
+          className="order-last border-t border-border md:order-none md:w-70 md:shrink-0 md:scrollbar-panel-quiet md:overflow-y-auto md:rounded-xl md:border-0 md:bg-background md:shadow-panel"
         >
           {aside}
         </aside>
       )}
       <section
         data-slot="page-panel"
-        className="flex min-w-0 flex-1 flex-col md:overflow-y-auto md:rounded-xl md:bg-background md:shadow-panel"
+        className="flex min-w-0 flex-1 flex-col md:scrollbar-panel md:overflow-y-auto md:rounded-xl md:bg-background md:shadow-panel"
         {...props}
       >
         {header}

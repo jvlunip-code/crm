@@ -444,6 +444,55 @@
   letter-spacing: 0;
 }
 
+/* ── Panel scrollbars ────────────────────────────────────────────────────────
+   Floating panels scroll inside rounded corners: thin bar, no track, a
+   rounded hairline-tone thumb. `scrollbar-panel-quiet` hides the thumb until
+   the panel is hovered or focused (secondary sidebar). Standard properties
+   for Chrome/Firefox/Safari 18.2+; the ::-webkit-scrollbar rules are the
+   fallback for older Safari (Chrome ignores them once scrollbar-color is set). */
+@utility scrollbar-panel {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+  &::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  &::-webkit-scrollbar-thumb {
+    border: 3px solid transparent;
+    border-radius: 9999px;
+    background-color: var(--border-strong);
+    background-clip: padding-box;
+  }
+}
+@utility scrollbar-panel-quiet {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+  transition: scrollbar-color 150ms var(--ease-standard);
+  &:hover,
+  &:focus-within {
+    scrollbar-color: var(--border-strong) transparent;
+  }
+  &::-webkit-scrollbar {
+    width: 10px;
+  }
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  &::-webkit-scrollbar-thumb {
+    border: 3px solid transparent;
+    border-radius: 9999px;
+    background-color: transparent;
+    background-clip: padding-box;
+  }
+  &:hover::-webkit-scrollbar-thumb,
+  &:focus-within::-webkit-scrollbar-thumb {
+    background-color: var(--border-strong);
+  }
+}
+
 @layer base {
   * {
     @apply border-border outline-ring;
