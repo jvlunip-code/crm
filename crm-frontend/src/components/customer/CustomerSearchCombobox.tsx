@@ -225,7 +225,7 @@ function SuggestionOption({
           {nifDisplay && (
             <>
               {customer.company && <span aria-hidden>·</span>}
-              <span className="shrink-0 font-mono">
+              <span className="shrink-0 tabular-nums">
                 {nifMatches ? (
                   <mark className="rounded-xs bg-highlight text-foreground">{nifDisplay}</mark>
                 ) : (

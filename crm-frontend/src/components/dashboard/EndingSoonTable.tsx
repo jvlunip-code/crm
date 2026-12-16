@@ -92,7 +92,7 @@ export function EndingSoonTable() {
                         <div className="flex min-w-0 flex-col gap-0.5">
                           <Link
                             to={`/customers/${s.customerId}`}
-                            className="w-fit rounded-xs type-mono font-medium text-foreground hover:underline"
+                            className="w-fit rounded-xs type-table tabular-nums font-medium text-foreground hover:underline"
                           >
                             {s.acesso || 'Sem nº de acesso'}
                           </Link>

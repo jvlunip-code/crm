@@ -3,7 +3,6 @@
 @import 'shadcn/tailwind.css';
 @import '@fontsource-variable/public-sans';
 @import '@fontsource-variable/inter/opsz.css';
-@import '@fontsource-variable/geist-mono';
 
 /* ──────────────────────────────────────────────────────────────────────────
    Design tokens: "Hearth" (2026-11). Source of truth for values:
@@ -19,7 +18,7 @@
       colours here.
 
    Fonts: Public Sans (UI text), Inter (titles and figures, Intercom scale,
-   optical sizing on), Geist Mono (codes only). All OFL, self-hosted via @fontsource-variable.
+   optical sizing on). No monospace. All OFL, self-hosted via @fontsource-variable.
    Light only: there is no dark mode.
    ────────────────────────────────────────────────────────────────────────── */
 
@@ -167,7 +166,6 @@
   --font-sans:
     'Public Sans Variable', system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   --font-heading: 'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-mono: 'Geist Mono Variable', 'SF Mono', Monaco, 'Courier New', monospace;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -435,17 +433,9 @@
   letter-spacing: 0;
 }
 
-/* mono: codes and ids only (NIF, IBAN, acesso/CPE, Nº serviço) */
-@utility type-mono {
-  font-family: var(--font-mono);
-  font-size: 13px;
-  line-height: 20px;
-  font-weight: 400;
-  letter-spacing: 0;
-  font-variant-numeric: tabular-nums;
-}
+/* keys; font-family is explicit because preflight makes <kbd> monospace */
 @utility type-kbd {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 11px;
   line-height: 16px;
   font-weight: 500;

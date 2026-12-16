@@ -25,7 +25,7 @@ by changing a single token or file.
 | 8 | Density | 40px controls; 44 for toolbars; 32 `sm` in dialogs and tables; 12px cells | button/input cva |
 | 9 | Unread rows | weight 500 + 6px dot + sr-only "por ler"; no tint | Notifications |
 | 10 | Shell | no desktop header. Bell in the sidebar brand row. Breadcrumbs only on detail pages. 56px mobile top bar | layout/* |
-| 11 | Mono | codes only (NIF, IBAN, acesso, Nº serviço); dates, € and phones in tabular sans | call sites |
+| 11 | Mono | none (removed 2026-12); codes, dates, € and phones in tabular sans | call sites |
 | 12 | Dark mode | removed; `color-scheme: light` | — |
 | 13 | `valor` | treated as monthly: "€X/mês" | copy |
 | 14 | Customer services table | keeps all columns, scrolling sideways (no information moved) | CustomerServicesTab |
