@@ -177,7 +177,7 @@ export function CustomerSideCards({
                 }
                 className={cn(
                   'min-w-0 flex-1 basis-40',
-                  CODE_FIELDS.includes(field) && 'font-mono tabular-nums',
+                  CODE_FIELDS.includes(field) && 'tabular-nums',
                 )}
                 maxLength={field === 'nif' ? 9 : undefined}
                 inputMode={field === 'nif' ? 'numeric' : undefined}
@@ -334,7 +334,7 @@ export function CustomerSideCards({
           {renderEditable(
             'nif',
             'NIF',
-            customer.nif ? <span className="type-mono">{formatNif(customer.nif)}</span> : empty,
+            customer.nif ? <span className="tabular-nums">{formatNif(customer.nif)}</span> : empty,
             { copyValue: customer.nif },
           )}
           {renderEditable('decisor', 'Decisor', customer.decisor || empty)}
@@ -352,7 +352,7 @@ export function CustomerSideCards({
           {renderEditable(
             'iban',
             'IBAN',
-            customer.iban ? <span className="type-mono break-all">{customer.iban}</span> : empty,
+            customer.iban ? <span className="tabular-nums break-all">{customer.iban}</span> : empty,
             { copyValue: customer.iban, className: 'col-span-2' },
           )}
         </DetailList>

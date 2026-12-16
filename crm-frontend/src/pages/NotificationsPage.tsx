@@ -160,7 +160,7 @@ export function NotificationsPage() {
               <div className="flex min-w-0 flex-col gap-0.5">
                 <span
                   className={cn(
-                    'type-mono text-foreground',
+                    'type-table tabular-nums text-foreground',
                     n.isRead ? 'font-normal' : 'font-medium',
                   )}
                 >

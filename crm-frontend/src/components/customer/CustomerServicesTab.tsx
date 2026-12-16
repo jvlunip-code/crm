@@ -138,7 +138,7 @@ export function CustomerServicesTab({
               ) : !isChild ? (
                 <span aria-hidden className="-ml-1 inline-block w-7" />
               ) : null}
-              <span className="type-mono">{service.acesso}</span>
+              <span className="type-table tabular-nums">{service.acesso}</span>
               {!isChild && hasChildren && (
                 <span className="type-caption text-muted-foreground tabular-nums">
                   <span className="sr-only">, </span>+{children.length}
@@ -160,7 +160,7 @@ export function CustomerServicesTab({
           <TableCell className="text-foreground-secondary">{muted(service.numClient)}</TableCell>
           <TableCell className="text-foreground-secondary">
             {service.numServico ? (
-              <span className="type-mono">{service.numServico}</span>
+              <span className="type-table tabular-nums">{service.numServico}</span>
             ) : (
               muted('')
             )}

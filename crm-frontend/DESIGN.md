@@ -50,8 +50,6 @@ typography:
     fontFamily: "'Public Sans Variable', system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
   heading:
     fontFamily: "'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', sans-serif"
-  mono:
-    fontFamily: "'Geist Mono Variable', 'SF Mono', Monaco, 'Courier New', monospace"
 rounded:
   xs: 4px
   sm: 8px
@@ -169,8 +167,8 @@ by `id % 4`; `aria-hidden` when the name is next to it.
 ## Typography
 
 Public Sans Variable (UI text), Inter Variable (titles and figures, optical
-sizing on, Intercom scale), Geist Mono Variable for codes only (NIF, IBAN, acesso/CPE, Nº serviço).
-Dates, euros and phone numbers are **tabular sans**, not mono. Letter-spacing
+sizing on, Intercom scale). **No monospace anywhere**: codes (NIF, IBAN, acesso/CPE, Nº serviço),
+dates, euros and phone numbers are sans with `tabular-nums`. Letter-spacing
 is always 0. Nothing below 11px; no arbitrary `text-[…]` sizes in feature
 code.
 
@@ -193,8 +191,7 @@ code.
 | `type-eyebrow` | sans | 12 / 16 | 500 | pills (no uppercase) |
 | `type-table-head` | sans | 13 / 20 | 600 | table column headers (muted) |
 | `type-table` | sans | 13 / 20 | 400 | table cells, status dots |
-| `type-mono` | mono | 13 / 20 | 400 tnum | codes and ids |
-| `type-kbd` | mono | 11 / 16 | 500 | keys |
+| `type-kbd` | sans | 11 / 16 | 500 | keys |
 
 **Numbers:** pt-PT always — `formatCurrency` ("128,40 €"), `Intl` grouping
 ("2 418"), dates "28 nov. 2026" / "28/11/2026". Never the template's en-US

@@ -397,7 +397,7 @@ function CustomerRow({
             {customer.company || <span className="text-muted-foreground">—</span>}
           </span>
           {customer.nif && (
-            <span className="type-mono text-muted-foreground">
+            <span className="type-table tabular-nums text-muted-foreground">
               <span className="sr-only">NIF </span>
               {formatNif(customer.nif)}
             </span>

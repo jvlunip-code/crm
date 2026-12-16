@@ -257,7 +257,7 @@ function ServiceRow({ service }: { service: ServiceListItem }) {
             />
           )}
           <div className="flex min-w-0 flex-col gap-0.5">
-            <span className="type-mono font-medium text-foreground">
+            <span className="type-table tabular-nums font-medium text-foreground">
               {isChild && <span className="sr-only">Sub-serviço: </span>}
               {service.acesso}
             </span>
